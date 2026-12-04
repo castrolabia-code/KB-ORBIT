@@ -6,3 +6,4 @@ artifacts/
 TestResults/
 *.suo
 __pycache__/
+dist-download/
