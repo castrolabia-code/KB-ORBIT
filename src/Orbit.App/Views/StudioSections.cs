@@ -491,13 +491,7 @@ public sealed partial class StudioWindow
         }
         var dest = Path.Combine(_host.Paths.CustomSoundsDir, ev + ".wav");
         File.WriteAllBytes(dest, bytes);
-        Change(() => { _host.Config.Sound.CustomFiles[ev] = dest; _host.Config.Sound.Collection = _host.Config.Sound.Collection; }, false, false);
-        // Force a reload of the clip set.
-        var current = _host.Config.Sound.Collection;
-        _host.Config.Sound.Collection = "__reload";
-        _host.ApplySound();
-        _host.Config.Sound.Collection = current;
-        _host.ApplySound();
+        Change(() => _host.Config.Sound.CustomFiles[ev] = dest, false, true);
         _host.Sound.Play(ev, force: true);
         Show("sound");
     }

@@ -31,6 +31,7 @@ public sealed partial class SoundEngine : IDisposable
     private DateTime _lastHover = DateTime.MinValue;
     private SoundSettings _settings = new();
     private string _loadedCollection = string.Empty;
+    private string? _loadedSignature;
     private bool _disposed;
 
     /// <summary>Set by Studio Silence, Safe Mode or full-screen detection: suppresses every sound.</summary>
@@ -44,9 +45,12 @@ public sealed partial class SoundEngine : IDisposable
         {
             _settings = settings;
             _rendered.Clear();
-            if (!string.Equals(_loadedCollection, settings.Collection, StringComparison.OrdinalIgnoreCase))
+            // Reload when the collection or the set of custom files changed (import, clear, undo).
+            var signature = settings.Collection + "|" + string.Join("|", settings.CustomFiles.OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase).Select(kv => kv.Key + "=" + kv.Value));
+            if (!string.Equals(_loadedSignature, signature, StringComparison.OrdinalIgnoreCase))
             {
                 LoadCollection(settings.Collection);
+                _loadedSignature = signature;
             }
         }
     }
