@@ -1,0 +1,133 @@
+name: CI
+
+# Minutes budget: the Linux job (cheap) runs core tests on every push; the Windows job builds,
+# tests, renders the visual-QA snapshots and packages. Docs-only changes skip CI entirely.
+on:
+  push:
+    branches: [main, "claude/**"]
+    tags: ["v*"]
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  core:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Test
+        run: dotnet test tests/Orbit.UnitTests -c Release --logger "trx;LogFileName=core.trx" --results-directory artifacts/test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-linux
+          path: artifacts/test
+          retention-days: 7
+
+  windows:
+    name: Windows build, snapshots and packages
+    needs: core
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "0.1.0"
+          $info = "0.1.0-alpha.${{ github.run_number }}"
+          if ("${{ github.ref }}" -like "refs/tags/v*") { $info = "${{ github.ref_name }}".TrimStart("v"); $v = $info.Split("-")[0] }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "info=$info" >> $env:GITHUB_OUTPUT
+
+      - name: Build (Release)
+        run: dotnet build KB-ORBIT.sln -c Release -p:Version=${{ steps.ver.outputs.version }} -p:InformationalVersion=${{ steps.ver.outputs.info }} -warnaserror
+
+      - name: Unit tests (Windows)
+        run: dotnet test tests/Orbit.UnitTests -c Release --no-build --logger "trx;LogFileName=windows.trx" --results-directory artifacts/test
+
+      - name: Publish (self-contained win-x64)
+        run: dotnet publish src/Orbit.App/Orbit.App.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ steps.ver.outputs.version }} -p:InformationalVersion=${{ steps.ver.outputs.info }} -p:DebugType=none -o artifacts/publish
+
+      - name: Runtime smoke test + visual QA snapshots
+        shell: pwsh
+        run: ./scripts/ci/snapshot.ps1 -Exe artifacts/publish/KB-ORBIT.exe -Out artifacts/snapshots
+
+      - name: Portable package
+        shell: pwsh
+        run: ./scripts/ci/package-portable.ps1 -Publish artifacts/publish -Version ${{ steps.ver.outputs.info }} -Out artifacts/dist
+
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: ./scripts/ci/build-installer.ps1 -Publish artifacts/publish -Version ${{ steps.ver.outputs.version }} -InfoVersion ${{ steps.ver.outputs.info }} -Out artifacts/dist
+
+      - name: SHA-256
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts/dist -File | Where-Object Name -ne "SHA256SUMS.txt" | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
+          } | Set-Content -Encoding ascii artifacts/dist/SHA256SUMS.txt
+          Get-Content artifacts/dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snapshots
+          path: artifacts/snapshots
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-windows
+          path: artifacts/test
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KB-ORBIT-${{ steps.ver.outputs.info }}
+          path: artifacts/dist
+          retention-days: 14
+
+  release:
+    name: Draft release (tags only)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: KB-ORBIT-*
+          path: dist
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/* --repo "${{ github.repository }}" --draft --prerelease --title "KB - ORBIT ${{ github.ref_name }}" --notes "Draft created by CI. Unsigned build: see docs/security/smartscreen.md. Verify downloads with SHA256SUMS.txt."
