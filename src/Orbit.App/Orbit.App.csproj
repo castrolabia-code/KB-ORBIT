@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Orbit.App</RootNamespace>
+    <AssemblyName>KB-ORBIT</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>..\..\assets\icons\orbit.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WFO0003: DPI awareness is declared in the manifest on purpose; WPF owns the UI, WinForms is only the tray icon. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <TieredPGO>true</TieredPGO>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <!-- Lower idle memory: workstation non-concurrent GC with conserve mode. -->
+    <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Orbit.Core\Orbit.Core.csproj" />
+    <ProjectReference Include="..\Orbit.Audio\Orbit.Audio.csproj" />
+    <ProjectReference Include="..\Orbit.Windows\Orbit.Windows.csproj" />
+    <ProjectReference Include="..\Orbit.UI\Orbit.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- WinForms is referenced only for the notification-area icon. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\branding\orbit-isotype-256.png" Link="Assets\orbit-isotype-256.png" />
+    <Resource Include="..\..\assets\branding\orbit-isotype-noplate-512.png" Link="Assets\orbit-isotype-noplate-512.png" />
+    <Resource Include="..\..\assets\icons\orbit-tray.ico" Link="Assets\orbit-tray.ico" />
+    <Content Include="..\..\assets\themes\*.json" LinkBase="Themes" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\wallpapers\*.jpg" LinkBase="Wallpapers" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\sounds\**\*.wav" LinkBase="Sounds" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\i18n\*.json" LinkBase="i18n" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\icons\orbit.ico" Link="orbit.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

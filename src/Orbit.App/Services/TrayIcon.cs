@@ -1,0 +1,63 @@
+using System.Windows;
+using System.Windows.Controls;
+using Orbit.Core.Localization;
+using Orbit.UI;
+using Orbit.App.Views;
+using Forms = System.Windows.Forms;
+
+namespace Orbit.App.Services;
+
+/// <summary>Notification-area icon. Always present: it is one of the guaranteed exits from Ghost Mode and safe mode.</summary>
+public sealed class TrayIcon : IDisposable
+{
+    private readonly Forms.NotifyIcon _icon;
+    private readonly OrbitHost _host;
+
+    public TrayIcon(OrbitHost host)
+    {
+        _host = host;
+        var stream = Application.GetResourceStream(new Uri("pack://application:,,,/KB-ORBIT;component/Assets/orbit-tray.ico"))?.Stream;
+        _icon = new Forms.NotifyIcon
+        {
+            Icon = stream is null ? System.Drawing.SystemIcons.Application : new System.Drawing.Icon(stream),
+            Text = "KB - ORBIT" + (host.SafeMode ? " (safe mode)" : string.Empty),
+            Visible = true,
+        };
+        _icon.MouseUp += (_, e) =>
+        {
+            if (e.Button == Forms.MouseButtons.Right) ShowMenu();
+        };
+        _icon.MouseClick += (_, e) =>
+        {
+            if (e.Button == Forms.MouseButtons.Left)
+            {
+                if (_host.Ghost) _host.SetGhost(false);
+                else App.Instance.OpenCommand();
+            }
+        };
+    }
+
+    private void ShowMenu()
+    {
+        var m = new ContextMenu();
+        m.Items.Add(UiFactory.Menu("ORBIT Command", () => App.Instance.OpenCommand(), Glyphs.Search, _host.Config.Hotkeys.Command));
+        m.Items.Add(UiFactory.Menu("ORBIT Studio", () => App.Instance.OpenStudio(), Glyphs.Settings, _host.Config.Hotkeys.Studio));
+        m.Items.Add(UiFactory.Menu(Loc.T(_host.Ghost ? "ghost.restore" : "menu.ghost"), _host.ToggleGhost, Glyphs.Ghost, _host.Config.Hotkeys.Ghost));
+        m.Items.Add(UiFactory.Menu(Loc.T("menu.capsule"), () => App.Instance.QuickCapsule(), Glyphs.Save));
+        m.Items.Add(UiFactory.Menu(Loc.T(_host.Config.Sound.Enabled ? "menu.mute" : "menu.unmute"), App.Instance.ToggleMute, _host.Config.Sound.Enabled ? Glyphs.Mute : Glyphs.Volume));
+        m.Items.Add(new Separator());
+        if (_host.SafeMode) m.Items.Add(UiFactory.Menu(Loc.T("tray.normalRestart"), () => App.Instance.Restart(null), Glyphs.Power));
+        else m.Items.Add(UiFactory.Menu(Loc.T("general.safeRestart"), () => App.Instance.Restart("--safe-mode"), Glyphs.Shield));
+        m.Items.Add(UiFactory.Menu(Loc.T("menu.exit"), App.Instance.ExitOrbit, Glyphs.Power, _host.Config.Hotkeys.EmergencyExit));
+        m.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        m.IsOpen = true;
+        // A context menu needs a foreground window to close correctly when clicking elsewhere.
+        if (PresentationSource.FromVisual(m) is System.Windows.Interop.HwndSource src) Orbit.Windows.WindowBehaviors.BringToFront(src.Handle);
+    }
+
+    public void Dispose()
+    {
+        _icon.Visible = false;
+        _icon.Dispose();
+    }
+}

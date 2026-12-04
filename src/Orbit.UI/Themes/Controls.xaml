@@ -1,0 +1,738 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Orbit.UI">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Tokens.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- ===================================================== Focus -->
+  <Style x:Key="Orbit.FocusVisual">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-3" CornerRadius="{DynamicResource Orbit.Radius.Small}" BorderThickness="2"
+                  BorderBrush="{DynamicResource Orbit.Brush.Accent}" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== Text -->
+  <Style x:Key="Orbit.Text" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+  </Style>
+  <Style x:Key="Orbit.Text.Secondary" TargetType="TextBlock" BasedOn="{StaticResource Orbit.Text}">
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextSecondary}"/>
+  </Style>
+  <Style x:Key="Orbit.Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource Orbit.Text.Secondary}">
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Caption}"/>
+  </Style>
+  <Style x:Key="Orbit.Text.Overline" TargetType="TextBlock" BasedOn="{StaticResource Orbit.Text.Secondary}">
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Caption}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Typography.Capitals" Value="AllSmallCaps"/>
+    <Setter Property="Opacity" Value="0.9"/>
+  </Style>
+  <Style x:Key="Orbit.Text.Subtitle" TargetType="TextBlock" BasedOn="{StaticResource Orbit.Text}">
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Subtitle}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="Orbit.Text.Title" TargetType="TextBlock" BasedOn="{StaticResource Orbit.Text}">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.Font.Display}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Title}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style x:Key="Orbit.Text.Display" TargetType="TextBlock" BasedOn="{StaticResource Orbit.Text}">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.Font.Display}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Display}"/>
+    <Setter Property="FontWeight" Value="Light"/>
+  </Style>
+  <Style x:Key="Orbit.Glyph" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.Font.Icons}"/>
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+  </Style>
+
+  <!-- ===================================================== Material surfaces -->
+  <!-- A card: soft cast shadow, satin fill, top sheen and a rim-light edge. -->
+  <Style x:Key="Orbit.Card" TargetType="ContentControl">
+    <Setter Property="Padding" Value="16"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Grid>
+            <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.ShadowPlate}"
+                    Effect="{DynamicResource Orbit.Effect.Shadow}" Margin="1"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceMaterial}"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceSheen}" IsHitTestVisible="False"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius}" BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" IsHitTestVisible="False"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Orbit.Inset" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Orbit.Brush.SurfaceSunken}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Orbit.Brush.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource Orbit.Radius.Small}"/>
+    <Setter Property="Padding" Value="12"/>
+  </Style>
+
+  <Style x:Key="Orbit.Divider" TargetType="Border">
+    <Setter Property="Height" Value="1"/>
+    <Setter Property="Background" Value="{DynamicResource Orbit.Brush.Border}"/>
+    <Setter Property="Opacity" Value="0.7"/>
+    <Setter Property="Margin" Value="0,8"/>
+  </Style>
+
+  <!-- ===================================================== Buttons -->
+  <Style x:Key="Orbit.ButtonBase" TargetType="ButtonBase">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="Background" Value="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Orbit.Brush.RimLight}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="14,7"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Orbit.FocusVisual}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ButtonBase">
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Bg" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+            <Border x:Name="State" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"
+                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="State" Property="Background" Value="{DynamicResource Orbit.Brush.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="State" Property="Background" Value="{DynamicResource Orbit.Brush.Pressed}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="Button" BasedOn="{StaticResource Orbit.ButtonBase}"/>
+
+  <Style x:Key="Orbit.Button.Accent" TargetType="Button" BasedOn="{StaticResource Orbit.ButtonBase}">
+    <Setter Property="Background" Value="{DynamicResource Orbit.Brush.Accent}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.AccentText}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Orbit.Brush.AccentStrong}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <Style x:Key="Orbit.Button.Ghost" TargetType="Button" BasedOn="{StaticResource Orbit.ButtonBase}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+  </Style>
+
+  <Style x:Key="Orbit.Button.Danger" TargetType="Button" BasedOn="{StaticResource Orbit.ButtonBase}">
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.Error}"/>
+  </Style>
+
+  <!-- Square icon button; Content is a glyph string. -->
+  <Style x:Key="Orbit.Button.Icon" TargetType="ButtonBase" BasedOn="{StaticResource Orbit.ButtonBase}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Width" Value="32"/>
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.Font.Icons}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextSecondary}"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Orbit.Button.Icon.Button" TargetType="Button" BasedOn="{StaticResource Orbit.Button.Icon}"/>
+
+  <!-- ===================================================== Toggle switch (CheckBox) -->
+  <Style x:Key="Orbit.Toggle" TargetType="CheckBox">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Orbit.FocusVisual}"/>
+    <Setter Property="Margin" Value="0,4"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0" RecognizesAccessKey="True"/>
+            <Grid Grid.Column="1" Width="40" Height="22" VerticalAlignment="Center">
+              <Border x:Name="Track" CornerRadius="11" Background="{DynamicResource Orbit.Brush.Track}"
+                      BorderBrush="{DynamicResource Orbit.Brush.BorderStrong}" BorderThickness="1"/>
+              <Border x:Name="Thumb" Width="14" Height="14" CornerRadius="7" HorizontalAlignment="Left" Margin="4,0,0,0"
+                      Background="{DynamicResource Orbit.Brush.TextSecondary}"/>
+              <TextBlock x:Name="Mark" Text="&#xE73E;" FontFamily="{DynamicResource Orbit.Font.Icons}" FontSize="8"
+                         HorizontalAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center" Visibility="Collapsed"
+                         Foreground="{DynamicResource Orbit.Brush.AccentText}"/>
+            </Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource Orbit.Brush.Accent}"/>
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Orbit.Brush.AccentStrong}"/>
+              <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+              <Setter TargetName="Thumb" Property="Margin" Value="0,0,4,0"/>
+              <Setter TargetName="Thumb" Property="Background" Value="{DynamicResource Orbit.Brush.AccentText}"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Orbit.Brush.Accent}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="CheckBox" BasedOn="{StaticResource Orbit.Toggle}"/>
+
+  <!-- ===================================================== Tabs, navigation, segments (RadioButton) -->
+  <Style x:Key="Orbit.Tab" TargetType="RadioButton">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextSecondary}"/>
+    <Setter Property="Padding" Value="14,0"/>
+    <Setter Property="Height" Value="34"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Orbit.FocusVisual}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Border x:Name="Bg" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            <Border x:Name="Indicator" Height="2.5" Width="18" CornerRadius="1.25" VerticalAlignment="Bottom" Margin="0,0,0,1"
+                    Background="{DynamicResource Orbit.Brush.AccentBar}" Opacity="0" Effect="{DynamicResource Orbit.Effect.AccentGlow}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Orbit.Brush.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Orbit.Brush.Selected}"/>
+              <Setter TargetName="Indicator" Property="Opacity" Value="1"/>
+              <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Orbit.NavItem" TargetType="RadioButton" BasedOn="{StaticResource Orbit.Tab}">
+    <Setter Property="Height" Value="38"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="Margin" Value="0,1"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid Background="Transparent">
+            <Border x:Name="Bg" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent"/>
+            <Border x:Name="Indicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" Margin="2,0,0,0"
+                    Background="{DynamicResource Orbit.Brush.Accent}" Opacity="0"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Orbit.Brush.Hover}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Orbit.Brush.Selected}"/>
+              <Setter TargetName="Indicator" Property="Opacity" Value="1"/>
+              <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Orbit.Segment" TargetType="RadioButton" BasedOn="{StaticResource Orbit.Tab}">
+    <Setter Property="Height" Value="30"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid Background="Transparent">
+            <Border x:Name="Bg" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent" Margin="2"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Orbit.Brush.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Orbit.Brush.Accent}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.AccentText}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Orbit.SegmentHost" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Orbit.Brush.SurfaceSunken}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Orbit.Brush.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource Orbit.Radius.Small}"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+  </Style>
+
+  <!-- ===================================================== Slider -->
+  <Style x:Key="Orbit.SliderRepeat" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent">
+            <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Orbit.SliderThumb" TargetType="Thumb">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Grid Width="18" Height="18">
+            <Ellipse Fill="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}" Stroke="{DynamicResource Orbit.Brush.RimLight}" StrokeThickness="1"
+                     Effect="{DynamicResource Orbit.Effect.ShadowSoft}"/>
+            <Ellipse x:Name="Core" Width="8" Height="8" Fill="{DynamicResource Orbit.Brush.Accent}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Core" Property="Width" Value="10"/>
+              <Setter TargetName="Core" Property="Height" Value="10"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Slider">
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="IsMoveToPointEnabled" Value="True"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Orbit.FocusVisual}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Track x:Name="PART_Track" VerticalAlignment="Center">
+            <Track.DecreaseRepeatButton>
+              <RepeatButton Style="{StaticResource Orbit.SliderRepeat}" Background="{DynamicResource Orbit.Brush.Accent}" Command="Slider.DecreaseLarge"/>
+            </Track.DecreaseRepeatButton>
+            <Track.IncreaseRepeatButton>
+              <RepeatButton Style="{StaticResource Orbit.SliderRepeat}" Background="{DynamicResource Orbit.Brush.Track}" Command="Slider.IncreaseLarge"/>
+            </Track.IncreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb Style="{StaticResource Orbit.SliderThumb}"/>
+            </Track.Thumb>
+          </Track>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== TextBox -->
+  <Style TargetType="TextBox">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Orbit.Brush.Accent}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Orbit.Brush.Accent}"/>
+    <Setter Property="Background" Value="{DynamicResource Orbit.Brush.Field}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Orbit.Brush.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="10,7"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="Bd" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False"
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Orbit.Brush.BorderStrong}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Orbit.Brush.Accent}"/>
+              <Setter TargetName="Bd" Property="BorderThickness" Value="1.5"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== ScrollBar -->
+  <Style x:Key="Orbit.ScrollThumb" TargetType="Thumb">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Border x:Name="T" CornerRadius="3" Background="{DynamicResource Orbit.Brush.BorderStrong}" Opacity="0.7"/>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="T" Property="Opacity" Value="1"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+    <Setter Property="Width" Value="8"/>
+    <Setter Property="MinWidth" Value="8"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="1,2">
+            <Track.Thumb>
+              <Thumb Style="{StaticResource Orbit.ScrollThumb}"/>
+            </Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="Height" Value="8"/>
+        <Setter Property="MinHeight" Value="8"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ScrollBar">
+              <Track x:Name="PART_Track" Margin="2,1">
+                <Track.Thumb>
+                  <Thumb Style="{StaticResource Orbit.ScrollThumb}"/>
+                </Track.Thumb>
+              </Track>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- ===================================================== ToolTip -->
+  <Style TargetType="ToolTip">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Caption}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Border Background="{DynamicResource Orbit.Brush.SurfaceRaised}" BorderBrush="{DynamicResource Orbit.Brush.BorderStrong}" BorderThickness="1"
+                  CornerRadius="{DynamicResource Orbit.Radius.Small}" Padding="9,5" Margin="6">
+            <ContentPresenter/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== Context menus -->
+  <Style TargetType="ContextMenu">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Grid Margin="10">
+            <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceSolid}" Effect="{DynamicResource Orbit.Effect.ShadowSoft}"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}"
+                    BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" Padding="5" MinWidth="220">
+              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="Separator">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="1" Margin="10,5" Background="{DynamicResource Orbit.Brush.Border}"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Grid>
+            <Border x:Name="Bg" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent" MinHeight="32">
+              <Grid Margin="8,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="26"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="16"/>
+                </Grid.ColumnDefinitions>
+                <ContentPresenter x:Name="Icon" ContentSource="Icon" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                  TextElement.Foreground="{DynamicResource Orbit.Brush.TextSecondary}"/>
+                <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="{DynamicResource Orbit.Font.Icons}" FontSize="12"
+                           Foreground="{DynamicResource Orbit.Brush.Accent}" VerticalAlignment="Center" Visibility="Collapsed"/>
+                <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0" VerticalAlignment="Center"
+                           FontSize="{DynamicResource Orbit.FontSize.Caption}" Foreground="{DynamicResource Orbit.Brush.TextSecondary}"/>
+                <TextBlock x:Name="Arrow" Grid.Column="3" Text="&#xE76C;" FontFamily="{DynamicResource Orbit.Font.Icons}" FontSize="10"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Visibility="Collapsed"
+                           Foreground="{DynamicResource Orbit.Brush.TextSecondary}"/>
+              </Grid>
+            </Border>
+            <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="2" IsOpen="{TemplateBinding IsSubmenuOpen}"
+                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+              <Grid Margin="10">
+                <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceSolid}" Effect="{DynamicResource Orbit.Effect.ShadowSoft}"/>
+                <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}"
+                        BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" Padding="5" MinWidth="200">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="460">
+                    <StackPanel IsItemsHost="True"/>
+                  </ScrollViewer>
+                </Border>
+              </Grid>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Orbit.Brush.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.45"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== ComboBox -->
+  <Style x:Key="Orbit.ComboToggle" TargetType="ToggleButton">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="Bd" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="{DynamicResource Orbit.Brush.Field}"
+                  BorderBrush="{DynamicResource Orbit.Brush.Border}" BorderThickness="1">
+            <TextBlock Text="&#xE70D;" FontFamily="{DynamicResource Orbit.Font.Icons}" FontSize="10" HorizontalAlignment="Right"
+                       VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource Orbit.Brush.TextSecondary}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Orbit.Brush.BorderStrong}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Orbit.Brush.Accent}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="Padding" Value="10,7"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Border x:Name="Bd" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent" Padding="{TemplateBinding Padding}">
+            <ContentPresenter/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Orbit.Brush.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Orbit.Brush.Selected}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Orbit.FocusVisual}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid>
+            <ToggleButton Style="{StaticResource Orbit.ComboToggle}" ClickMode="Press"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <ContentPresenter Margin="11,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                              Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
+                   Focusable="False" PopupAnimation="Fade">
+              <Grid Margin="0,4,10,10" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceSolid}" Effect="{DynamicResource Orbit.Effect.ShadowSoft}"/>
+                <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}"
+                        BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" Padding="4">
+                  <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Grid>
+            </Popup>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== Lists -->
+  <Style x:Key="Orbit.ListItem" TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="Padding" Value="10,8"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Bd" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent" Padding="{TemplateBinding Padding}"
+                  BorderThickness="1" BorderBrush="Transparent">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Orbit.Brush.Hover}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Orbit.Brush.Selected}"/>
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Orbit.Brush.AccentSoft}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ListBox">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="ItemContainerStyle" Value="{StaticResource Orbit.ListItem}"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+    <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}">
+            <ItemsPresenter/>
+          </ScrollViewer>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== Windows (dialogs, Studio, Command) -->
+  <Style x:Key="Orbit.Window" TargetType="Window">
+    <Setter Property="WindowStyle" Value="None"/>
+    <Setter Property="AllowsTransparency" Value="True"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="ResizeMode" Value="CanResizeWithGrip"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Orbit.FontFamily}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+  </Style>
+
+  <!-- Window frame: content inside a material card with room for the cast shadow. -->
+  <Style x:Key="Orbit.WindowFrame" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Grid Margin="22">
+            <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" Background="{DynamicResource Orbit.Brush.SurfaceSolid}"
+                    Effect="{DynamicResource Orbit.Effect.Shadow}"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" Background="{DynamicResource Orbit.Brush.Background}"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" Background="{DynamicResource Orbit.Brush.SurfaceMaterial}"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" Background="{DynamicResource Orbit.Brush.SurfaceSheen}" IsHitTestVisible="False"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" IsHitTestVisible="False"/>
+            <ContentPresenter/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Badge / chip -->
+  <Style x:Key="Orbit.Chip" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Orbit.Brush.AccentSoft}"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource Orbit.Radius.Pill}"/>
+    <Setter Property="Padding" Value="8,2"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+</ResourceDictionary>

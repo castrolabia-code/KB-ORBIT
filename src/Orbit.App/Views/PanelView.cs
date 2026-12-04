@@ -1,0 +1,562 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Orbit.App.Services;
+using Orbit.App.ViewModels;
+using Orbit.Audio;
+using Orbit.Core.Layout;
+using Orbit.Core.Localization;
+using Orbit.Core.Models;
+using Orbit.Core.Services;
+using Orbit.UI;
+using Orbit.Windows;
+
+namespace Orbit.App.Views;
+
+public interface IDesktopSurface
+{
+    Rect Bounds { get; }
+    IEnumerable<RectD> OtherPanelRects(OrbitPanel except);
+    void ShowGuides(IReadOnlyList<Guide> guides);
+    void HideGuides();
+    ImageSource? BackdropImage { get; }
+    Size SurfaceSize { get; }
+    void RemovePanel(OrbitPanel panel);
+    void RebuildPanels();
+    bool MoveItem(ItemDragPayload payload, OrbitPanel target, int index);
+}
+
+/// <summary>ORBIT Panel: a material container of references with drag, resize, collapse, sort and lock.</summary>
+public sealed class PanelView : Grid
+{
+    private const double HeaderHeight = 40;
+    private readonly OrbitHost _host;
+    private readonly IDesktopSurface _surface;
+    private readonly WrapPanel _items = new();
+    private readonly Border _backdrop = new();
+    private readonly ImageBrush _backdropBrush = new() { Stretch = Stretch.Fill, ViewboxUnits = BrushMappingMode.RelativeToBoundingBox };
+    private readonly ScrollViewer _scroll;
+    private readonly TextBlock _title;
+    private readonly TextBlock _count;
+    private readonly TextBlock _lockGlyph;
+    private readonly Button _collapseButton;
+    private Point _dragStart;
+    private Point _panelStart;
+    private bool _moving;
+    private bool _resizing;
+    private Size _sizeStart;
+
+    public OrbitPanel Model { get; }
+
+    public PanelView(OrbitPanel model, OrbitHost host, IDesktopSurface surface)
+    {
+        Model = model;
+        _host = host;
+        _surface = surface;
+        AllowDrop = true;
+        Focusable = false;
+        AutomationProperties.SetName(this, model.Title);
+        Opacity = model.Opacity;
+
+        // Layer 0: cast shadow plate; 1: frosted backdrop; 2: material; 3: sheen; 4: rim; 5: content.
+        var shadow = new Border { Margin = new Thickness(1) };
+        shadow.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.ShadowPlate");
+        shadow.SetResourceReference(EffectProperty, "Orbit.Effect.Shadow");
+        Children.Add(shadow);
+        _backdrop.Background = _backdropBrush;
+        Children.Add(_backdrop);
+        var material = new Border();
+        material.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.SurfaceMaterial");
+        Children.Add(material);
+        var sheen = new Border { IsHitTestVisible = false };
+        sheen.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.SurfaceSheen");
+        Children.Add(sheen);
+        var rim = new Border { BorderThickness = new Thickness(1), IsHitTestVisible = false };
+        rim.SetResourceReference(Border.BorderBrushProperty, "Orbit.Brush.RimLight");
+        Children.Add(rim);
+        if (model.Accent is not null)
+        {
+            var stripe = new Border { Height = 2, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(18, 0, 18, 0), CornerRadius = new CornerRadius(1), Background = new SolidColorBrush(ThemeManager.ToColor(model.Accent)) };
+            Children.Add(stripe);
+        }
+        foreach (var b in new[] { shadow, _backdrop, material, sheen, rim })
+        {
+            b.SetResourceReference(Border.CornerRadiusProperty, "Orbit.Radius");
+        }
+
+        var content = new DockPanel();
+        // Header
+        var header = new DockPanel { Height = HeaderHeight, Background = Brushes.Transparent, Margin = new Thickness(14, 0, 6, 0), Cursor = Cursors.SizeAll };
+        DockPanel.SetDock(header, Dock.Top);
+        var glyph = UiFactory.Glyph(model.Glyph ?? Glyphs.Space, 13, "Orbit.Brush.Accent");
+        glyph.Margin = new Thickness(0, 0, 10, 0);
+        DockPanel.SetDock(glyph, Dock.Left);
+        header.Children.Add(glyph);
+
+        var menuButton = UiFactory.IconButton(Glyphs.More, Loc.T("panel.menu"), OpenMenu, 28);
+        DockPanel.SetDock(menuButton, Dock.Right);
+        header.Children.Add(menuButton);
+        _collapseButton = UiFactory.IconButton(model.Collapsed ? Glyphs.Expand : Glyphs.Collapse, Loc.T(model.Collapsed ? "panel.expand" : "panel.collapse"), ToggleCollapse, 28);
+        DockPanel.SetDock(_collapseButton, Dock.Right);
+        header.Children.Add(_collapseButton);
+        _lockGlyph = UiFactory.Glyph(Glyphs.Lock, 11, "Orbit.Brush.TextSecondary");
+        _lockGlyph.Margin = new Thickness(6, 0, 4, 0);
+        _lockGlyph.ToolTip = Loc.T("panel.locked");
+        DockPanel.SetDock(_lockGlyph, Dock.Right);
+        header.Children.Add(_lockGlyph);
+        _count = UiFactory.Text(string.Empty, "Orbit.Text.Caption");
+        _count.VerticalAlignment = VerticalAlignment.Center;
+        _count.Margin = new Thickness(8, 0, 4, 0);
+        DockPanel.SetDock(_count, Dock.Right);
+        header.Children.Add(_count);
+        _title = UiFactory.Text(model.Title, "Orbit.Text.Subtitle");
+        _title.TextWrapping = TextWrapping.NoWrap;
+        _title.TextTrimming = TextTrimming.CharacterEllipsis;
+        _title.VerticalAlignment = VerticalAlignment.Center;
+        _title.FontSize = 13.5;
+        header.Children.Add(_title);
+        header.MouseLeftButtonDown += Header_Down;
+        header.MouseMove += Header_Move;
+        header.MouseLeftButtonUp += Header_Up;
+        header.MouseRightButtonUp += (_, e) => { OpenMenu(); e.Handled = true; };
+        content.Children.Add(header);
+
+        var divider = new Border { Height = 1, Margin = new Thickness(14, 0, 14, 0), Opacity = 0.6 };
+        divider.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.Border");
+        DockPanel.SetDock(divider, Dock.Top);
+        content.Children.Add(divider);
+
+        _items.Margin = new Thickness(8, 6, 8, 8);
+        _scroll = new ScrollViewer { Content = _items, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
+        content.Children.Add(_scroll);
+        Children.Add(content);
+
+        // Resize grip (bottom-right).
+        var grip = new Border { Width = 18, Height = 18, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Background = Brushes.Transparent, Cursor = Cursors.SizeNWSE, Margin = new Thickness(0, 0, 2, 2) };
+        var gripGlyph = UiFactory.Glyph("", 9, "Orbit.Brush.TextDisabled");
+        gripGlyph.Opacity = 0.0;
+        grip.Child = gripGlyph;
+        grip.MouseEnter += (_, _) => gripGlyph.Opacity = 1;
+        grip.MouseLeave += (_, _) => gripGlyph.Opacity = 0;
+        grip.MouseLeftButtonDown += Grip_Down;
+        grip.MouseMove += Grip_Move;
+        grip.MouseLeftButtonUp += Grip_Up;
+        Children.Add(grip);
+
+        Width = model.Width;
+        Height = model.Collapsed ? HeaderHeight + 2 : model.Height;
+        RefreshItems();
+        RefreshLock();
+        SizeChanged += (_, _) => UpdateBackdrop();
+    }
+
+    // ------------------------------------------------------------------ items
+
+    public void RefreshItems()
+    {
+        _items.Children.Clear();
+        var size = (double)Application.Current.FindResource("Orbit.IconSize");
+        var preferGlyph = _host.Config.Dock.IconStyle == "orbit";
+        foreach (var item in ItemSorter.Sort(Model.Items, Model.Sort))
+        {
+            var tile = new ItemTile(new ItemViewModel(item, preferGlyph && item.Glyph is not null), _host, Model.Id, false, size) { MenuFactory = ItemMenu };
+            _items.Children.Add(tile);
+        }
+        _count.Text = Model.Items.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        if (Model.Items.Count == 0)
+        {
+            var hint = UiFactory.Text(Loc.T("panel.empty"), "Orbit.Text.Caption");
+            hint.Margin = new Thickness(10, 10, 10, 0);
+            hint.TextAlignment = TextAlignment.Left;
+            _items.Children.Add(hint);
+        }
+    }
+
+    private ContextMenu ItemMenu(ItemTile tile)
+    {
+        var item = tile.Item.Model;
+        var m = new ContextMenu();
+        m.Items.Add(UiFactory.Menu(Loc.T("item.open"), () => _host.Launch(item), Glyphs.Play, "Enter"));
+        if (item.Kind is ItemKind.Application or ItemKind.File or ItemKind.Shortcut or ItemKind.Folder)
+        {
+            m.Items.Add(UiFactory.Menu(Loc.T("item.reveal"), () => ShellLauncher.RevealInExplorer(item.Target), Glyphs.Folder));
+        }
+        m.Items.Add(new Separator());
+        m.Items.Add(UiFactory.Menu(Loc.T("item.rename"), () =>
+        {
+            var name = OrbitDialog.Prompt(Loc.T("item.rename"), string.Empty, item.DisplayName);
+            if (!string.IsNullOrWhiteSpace(name)) { item.DisplayName = name; Changed(); }
+        }, Glyphs.Edit));
+        m.Items.Add(UiFactory.Menu(Loc.T("item.icon"), () =>
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Loc.T("item.iconFilter") + "|*.png;*.ico" };
+            if (dlg.ShowDialog() == true) { item.IconPath = dlg.FileName; Changed(); }
+        }, Glyphs.Palette));
+        if (item.IconPath is not null)
+        {
+            m.Items.Add(UiFactory.Menu(Loc.T("item.iconReset"), () => { item.IconPath = null; Changed(); }, Glyphs.Undo));
+        }
+        m.Items.Add(UiFactory.Menu(Loc.T("item.addToDock"), () =>
+        {
+            _host.Config.Dock.Items.Add(item.Clone());
+            _host.NotifyDockChanged();
+            _host.Sound.Play(SoundEvents.Confirm);
+        }, Glyphs.Pin));
+        if (!_host.Config.Favorites.Contains(item.Target))
+        {
+            m.Items.Add(UiFactory.Menu(Loc.T("item.favorite"), () => { _host.Config.Favorites.Add(item.Target); _host.MarkDirty(); }, ""));
+        }
+        m.Items.Add(new Separator());
+        m.Items.Add(UiFactory.Menu(Loc.T("item.remove"), () => RemoveItem(item), Glyphs.Delete));
+        return m;
+    }
+
+    /// <summary>Removes only ORBIT's reference. The original file is never touched. Offers undo.</summary>
+    private void RemoveItem(OrbitItem item)
+    {
+        var index = Model.Items.IndexOf(item);
+        if (index < 0) return;
+        Model.Items.RemoveAt(index);
+        Changed();
+        _host.ShowToast(Loc.T("toast.referenceRemoved", item.DisplayName), () =>
+        {
+            Model.Items.Insert(Math.Min(index, Model.Items.Count), item);
+            Changed();
+        });
+    }
+
+    private void Changed()
+    {
+        RefreshItems();
+        _host.MarkDirty();
+        _host.RefreshOrbitEntries();
+    }
+
+    // ------------------------------------------------------------------ panel menu
+
+    private void OpenMenu()
+    {
+        var m = new ContextMenu { PlacementTarget = this };
+        m.Items.Add(UiFactory.Menu(Loc.T("panel.addFiles"), AddFiles, Glyphs.Add));
+        m.Items.Add(UiFactory.Menu(Loc.T("panel.addFolder"), AddFolder, Glyphs.Folder));
+        m.Items.Add(UiFactory.Menu(Loc.T("panel.addLink"), AddLink, Glyphs.Link));
+        m.Items.Add(new Separator());
+        m.Items.Add(UiFactory.Menu(Loc.T("panel.rename"), Rename, Glyphs.Edit));
+        var sort = new MenuItem { Header = Loc.T("panel.sort"), Icon = UiFactory.Glyph(Glyphs.Sort, 13, "Orbit.Brush.TextSecondary") };
+        foreach (var mode in Enum.GetValues<SortMode>())
+        {
+            if (mode == SortMode.RecentUse && !_host.Config.Privacy.RecentHistoryEnabled) continue;
+            var mm = mode;
+            sort.Items.Add(UiFactory.Menu(Loc.T("sort." + mode), () => { Model.Sort = mm; Changed(); }, null, null, Model.Sort == mode));
+        }
+        m.Items.Add(sort);
+        var color = new MenuItem { Header = Loc.T("panel.color"), Icon = UiFactory.Glyph(Glyphs.Palette, 13, "Orbit.Brush.TextSecondary") };
+        foreach (var (key, hex) in new (string, string?)[] { ("color.theme", null), ("color.celeste", "#79C9F2"), ("color.titanium", "#A9B6C3"), ("color.amber", "#E3A447"), ("color.mint", "#6FD3A6"), ("color.coral", "#F07C7C"), ("color.violet", "#A99BF2") })
+        {
+            var h = hex;
+            color.Items.Add(UiFactory.Menu(Loc.T(key), () => { Model.Accent = h; _surface.RebuildPanels(); _host.MarkDirty(); }, null, null, Model.Accent == hex));
+        }
+        m.Items.Add(color);
+        var opacity = new MenuItem { Header = Loc.T("panel.opacity") };
+        foreach (var o in new[] { 1.0, 0.9, 0.8, 0.7, 0.6 })
+        {
+            var oo = o;
+            opacity.Items.Add(UiFactory.Menu($"{o * 100:0} %", () => { Model.Opacity = oo; Opacity = oo; _host.MarkDirty(); }, null, null, Math.Abs(Model.Opacity - o) < 0.01));
+        }
+        m.Items.Add(opacity);
+        var size = new MenuItem { Header = Loc.T("panel.size"), Icon = UiFactory.Glyph(Glyphs.Grid, 13, "Orbit.Brush.TextSecondary") };
+        foreach (var (ps, w, h) in new[] { (PanelSize.Compact, 248.0, 176.0), (PanelSize.Medium, 360.0, 240.0), (PanelSize.Large, 520.0, 360.0), (PanelSize.Horizontal, 640.0, 176.0), (PanelSize.Vertical, 224.0, 480.0) })
+        {
+            var (pw, ph, pss) = (w, h, ps);
+            size.Items.Add(UiFactory.Menu(Loc.T("size." + ps), () => { Model.Size = pss; Model.Width = pw; Model.Height = ph; ApplyGeometry(true); _host.MarkDirty(); }, null, null, Model.Size == ps));
+        }
+        m.Items.Add(size);
+        m.Items.Add(new Separator());
+        m.Items.Add(UiFactory.Menu(Loc.T(Model.Collapsed ? "panel.expand" : "panel.collapse"), ToggleCollapse, Model.Collapsed ? Glyphs.Expand : Glyphs.Collapse));
+        m.Items.Add(UiFactory.Menu(Loc.T(Model.Locked ? "panel.unlock" : "panel.lock"), ToggleLock, Model.Locked ? Glyphs.Unlock : Glyphs.Lock));
+        m.Items.Add(UiFactory.Menu(Loc.T("panel.duplicate"), () =>
+        {
+            _host.ActiveSpace.Panels.Add(Model.Duplicate());
+            _surface.RebuildPanels();
+            _host.MarkDirty();
+        }, Glyphs.Copy));
+        var move = new MenuItem { Header = Loc.T("panel.moveTo") };
+        foreach (var s in _host.Config.Spaces.Where(s => s.Id != _host.ActiveSpace.Id))
+        {
+            var target = s;
+            move.Items.Add(UiFactory.Menu(s.Name, () =>
+            {
+                _host.ActiveSpace.Panels.Remove(Model);
+                target.Panels.Add(Model);
+                _surface.RebuildPanels();
+                _host.MarkDirty();
+                _host.ShowToast(Loc.T("toast.panelMoved", Model.Title, target.Name));
+            }, s.Glyph));
+        }
+        m.Items.Add(move);
+        m.Items.Add(new Separator());
+        m.Items.Add(UiFactory.Menu(Loc.T("panel.delete"), () =>
+        {
+            if (OrbitDialog.Confirm(Loc.T("panel.deleteTitle"), Loc.T("panel.deleteBody", Model.Title, Model.Items.Count), Loc.T("panel.delete"), danger: true))
+            {
+                _surface.RemovePanel(Model);
+            }
+        }, Glyphs.Delete));
+        m.IsOpen = true;
+    }
+
+    private void Rename()
+    {
+        var name = OrbitDialog.Prompt(Loc.T("panel.rename"), string.Empty, Model.Title);
+        if (string.IsNullOrWhiteSpace(name)) return;
+        Model.Title = name;
+        _title.Text = name;
+        _host.MarkDirty();
+    }
+
+    private void AddFiles()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = Loc.T("panel.addFiles"), DereferenceLinks = false };
+        if (dlg.ShowDialog() == true) AddPaths(dlg.FileNames);
+    }
+
+    private void AddFolder()
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Multiselect = true, Title = Loc.T("panel.addFolder") };
+        if (dlg.ShowDialog() == true) AddPaths(dlg.FolderNames);
+    }
+
+    private void AddLink()
+    {
+        var url = OrbitDialog.Prompt(Loc.T("panel.addLink"), Loc.T("panel.addLinkHint"), "https://");
+        if (url is null) return;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https"))
+        {
+            _host.Sound.Play(SoundEvents.Error);
+            _host.ShowToast(Loc.T("toast.invalidUrl"));
+            return;
+        }
+        Model.Items.Add(new OrbitItem { Kind = ItemKind.Url, Target = u.AbsoluteUri, DisplayName = u.Host });
+        Changed();
+    }
+
+    public void AddPaths(IEnumerable<string> paths)
+    {
+        var added = 0;
+        foreach (var p in paths.Take(200))
+        {
+            if (Model.Items.Any(i => string.Equals(i.Target, p, StringComparison.OrdinalIgnoreCase))) continue;
+            Model.Items.Add(ShellLauncher.ItemFromTarget(p));
+            added++;
+        }
+        if (added > 0)
+        {
+            _host.Sound.Play(SoundEvents.Confirm);
+            Changed();
+        }
+    }
+
+    // ------------------------------------------------------------------ collapse / lock
+
+    private void ToggleCollapse()
+    {
+        Model.Collapsed = !Model.Collapsed;
+        _collapseButton.Content = Model.Collapsed ? Glyphs.Expand : Glyphs.Collapse;
+        _collapseButton.ToolTip = Loc.T(Model.Collapsed ? "panel.expand" : "panel.collapse");
+        _host.Sound.Play(Model.Collapsed ? SoundEvents.PanelClose : SoundEvents.PanelOpen);
+        var to = Model.Collapsed ? HeaderHeight + 2 : Model.Height;
+        Motion.Animate(this, HeightProperty, ActualHeight, to, Model.Collapsed ? 180 : 240, Motion.Pneumatic, () =>
+        {
+            BeginAnimation(HeightProperty, null);
+            Height = to;
+        });
+        _host.MarkDirty();
+    }
+
+    private void ToggleLock()
+    {
+        Model.Locked = !Model.Locked;
+        _host.Sound.Play(Model.Locked ? SoundEvents.Lock : SoundEvents.Unlock);
+        RefreshLock();
+        _host.MarkDirty();
+    }
+
+    public void RefreshLock()
+    {
+        var locked = Model.Locked || _host.Config.Layout.LayoutLocked;
+        _lockGlyph.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private bool IsLocked => Model.Locked || _host.Config.Layout.LayoutLocked;
+
+    // ------------------------------------------------------------------ move / resize with magnetic layout
+
+    private void Header_Down(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2)
+        {
+            ToggleCollapse();
+            e.Handled = true;
+            return;
+        }
+        if (IsLocked) return;
+        _moving = true;
+        _dragStart = e.GetPosition((IInputElement)Parent);
+        _panelStart = new Point(Canvas.GetLeft(this), Canvas.GetTop(this));
+        ((UIElement)sender).CaptureMouse();
+        Panel.SetZIndex(this, 1000);
+        e.Handled = true;
+    }
+
+    private void Header_Move(object sender, MouseEventArgs e)
+    {
+        if (!_moving) return;
+        var p = e.GetPosition((IInputElement)Parent);
+        var raw = new RectD(_panelStart.X + p.X - _dragStart.X, _panelStart.Y + p.Y - _dragStart.Y, ActualWidth, ActualHeight);
+        var snap = Snap(raw);
+        Canvas.SetLeft(this, snap.Rect.X);
+        Canvas.SetTop(this, snap.Rect.Y);
+        _surface.ShowGuides(snap.Guides);
+        UpdateBackdrop();
+    }
+
+    private void Header_Up(object sender, MouseButtonEventArgs e)
+    {
+        if (!_moving) return;
+        _moving = false;
+        ((UIElement)sender).ReleaseMouseCapture();
+        Panel.SetZIndex(this, 0);
+        _surface.HideGuides();
+        var r = new RectD(Canvas.GetLeft(this), Canvas.GetTop(this), ActualWidth, ActualHeight);
+        if (_host.Config.Layout.PreventOverlap)
+        {
+            r = MagneticLayout.AvoidOverlap(r, _surface.OtherPanelRects(Model).ToList(), ToRectD(_surface.Bounds), _host.Config.Layout.GridSize);
+        }
+        Model.X = r.X;
+        Model.Y = r.Y;
+        ApplyGeometry(false);
+        _host.MarkDirty();
+    }
+
+    private SnapResult Snap(RectD raw)
+    {
+        var l = _host.Config.Layout;
+        var bounds = ToRectD(_surface.Bounds);
+        var snapGrid = l.SnapToGrid && !Keyboard.IsKeyDown(Key.LeftAlt);
+        var magnetic = l.Magnetic && !Keyboard.IsKeyDown(Key.LeftAlt);
+        return MagneticLayout.Snap(raw, _surface.OtherPanelRects(Model), bounds, l.GridSize, l.MagnetThreshold, l.Margin, snapGrid, magnetic);
+    }
+
+    private void Grip_Down(object sender, MouseButtonEventArgs e)
+    {
+        if (IsLocked || Model.Collapsed) return;
+        _resizing = true;
+        _dragStart = e.GetPosition((IInputElement)Parent);
+        _sizeStart = new Size(ActualWidth, ActualHeight);
+        ((UIElement)sender).CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void Grip_Move(object sender, MouseEventArgs e)
+    {
+        if (!_resizing) return;
+        var p = e.GetPosition((IInputElement)Parent);
+        var g = _host.Config.Layout.SnapToGrid ? _host.Config.Layout.GridSize : 1;
+        var w = Math.Max(200, Math.Round((_sizeStart.Width + p.X - _dragStart.X) / g) * g);
+        var h = Math.Max(120, Math.Round((_sizeStart.Height + p.Y - _dragStart.Y) / g) * g);
+        var b = _surface.Bounds;
+        Width = Math.Min(w, b.Right - Canvas.GetLeft(this));
+        Height = Math.Min(h, b.Bottom - Canvas.GetTop(this));
+    }
+
+    private void Grip_Up(object sender, MouseButtonEventArgs e)
+    {
+        if (!_resizing) return;
+        _resizing = false;
+        ((UIElement)sender).ReleaseMouseCapture();
+        Model.Width = Width;
+        Model.Height = Height;
+        Model.Size = PanelSize.Custom;
+        _host.MarkDirty();
+    }
+
+    /// <summary>Positions the panel from its model, clamped to the visible work area (the stored position is kept, so a reconnected monitor restores it).</summary>
+    public void ApplyGeometry(bool animate)
+    {
+        var bounds = ToRectD(_surface.Bounds);
+        var r = MagneticLayout.Clamp(new RectD(Model.X, Model.Y, Model.Width, Model.Collapsed ? HeaderHeight + 2 : Model.Height), bounds);
+        Canvas.SetLeft(this, r.X);
+        Canvas.SetTop(this, r.Y);
+        if (animate)
+        {
+            Motion.Animate(this, WidthProperty, ActualWidth > 0 ? ActualWidth : r.Width, r.Width, 200, Motion.Damped, () => { BeginAnimation(WidthProperty, null); Width = r.Width; });
+            Motion.Animate(this, HeightProperty, ActualHeight > 0 ? ActualHeight : r.Height, r.Height, 200, Motion.Damped, () => { BeginAnimation(HeightProperty, null); Height = r.Height; });
+        }
+        else
+        {
+            Width = r.Width;
+            Height = r.Height;
+        }
+        UpdateBackdrop();
+    }
+
+    public void UpdateBackdrop()
+    {
+        var img = _host.Effects.UseBlurredBackdrop ? _surface.BackdropImage : null;
+        _backdrop.Visibility = img is null ? Visibility.Collapsed : Visibility.Visible;
+        if (img is null) return;
+        if (!ReferenceEquals(_backdropBrush.ImageSource, img)) _backdropBrush.ImageSource = img;
+        var s = _surface.SurfaceSize;
+        if (s.Width <= 0 || s.Height <= 0) return;
+        var x = Canvas.GetLeft(this);
+        var y = Canvas.GetTop(this);
+        if (double.IsNaN(x) || double.IsNaN(y)) return;
+        _backdropBrush.Viewbox = new Rect(x / s.Width, y / s.Height, Math.Max(1, ActualWidth) / s.Width, Math.Max(1, ActualHeight) / s.Height);
+    }
+
+    private static RectD ToRectD(Rect r) => new(r.X, r.Y, r.Width, r.Height);
+
+    // ------------------------------------------------------------------ drag & drop
+
+    protected override void OnDragOver(DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(ItemTile.DragFormat) ? DragDropEffects.Move
+                  : e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Link
+                  : DragDropEffects.None;
+        e.Handled = true;
+        base.OnDragOver(e);
+    }
+
+    protected override void OnDrop(DragEventArgs e)
+    {
+        if (e.Data.GetData(ItemTile.DragFormat) is ItemDragPayload payload)
+        {
+            var index = DropIndex(e.GetPosition(_items));
+            if (_surface.MoveItem(payload, Model, index)) _host.Sound.Play(SoundEvents.Confirm);
+        }
+        else if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
+        {
+            // Explorer drops become references (DragDropEffects.Link): files are never moved or copied.
+            AddPaths(files);
+        }
+        e.Handled = true;
+        base.OnDrop(e);
+    }
+
+    private int DropIndex(Point p)
+    {
+        var i = 0;
+        foreach (UIElement child in _items.Children)
+        {
+            if (child is ItemTile t)
+            {
+                var pos = t.TranslatePoint(new Point(t.ActualWidth / 2, t.ActualHeight / 2), _items);
+                if (p.Y < pos.Y - t.ActualHeight / 2 || (p.Y < pos.Y + t.ActualHeight / 2 && p.X < pos.X)) return i;
+                i++;
+            }
+        }
+        return i;
+    }
+}

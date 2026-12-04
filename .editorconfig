@@ -25,3 +25,10 @@ dotnet_diagnostic.CA1724.severity = none
 dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA1805.severity = none
 dotnet_diagnostic.CA1812.severity = none
+dotnet_diagnostic.CA1806.severity = none
+
+# UI code builds views imperatively; these are style-level suggestions, not defects.
+dotnet_diagnostic.CA1859.severity = none
+dotnet_diagnostic.CA1822.severity = suggestion
+dotnet_diagnostic.CA1869.severity = suggestion
+dotnet_diagnostic.CA1711.severity = none
