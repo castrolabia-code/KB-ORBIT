@@ -174,7 +174,7 @@ public sealed class GalleryWindow : Window
             chips.Children.Add(chip);
         }
         misc.Children.Add(chips);
-        var list = new ListBox { Height = 120 };
+        var list = new ListBox { Height = 156 };
         foreach (var n in new[] { "Documentos", "Descargas", "Configuración", "Administrador de tareas" }) list.Items.Add(n);
         list.SelectedIndex = 1;
         misc.Children.Add(list);

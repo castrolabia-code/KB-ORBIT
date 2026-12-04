@@ -228,6 +228,7 @@
     <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
     <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextSecondary}"/>
     <Setter Property="Padding" Value="14,0"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
     <Setter Property="Height" Value="34"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FocusVisualStyle" Value="{StaticResource Orbit.FocusVisual}"/>
@@ -236,7 +237,7 @@
         <ControlTemplate TargetType="RadioButton">
           <Grid Background="Transparent" SnapsToDevicePixels="True">
             <Border x:Name="Bg" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent"/>
-            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
             <Border x:Name="Indicator" Height="2.5" Width="18" CornerRadius="1.25" VerticalAlignment="Bottom" Margin="0,0,0,1"
                     Background="{DynamicResource Orbit.Brush.AccentBar}" Opacity="0" Effect="{DynamicResource Orbit.Effect.AccentGlow}"/>
           </Grid>
@@ -294,7 +295,7 @@
         <ControlTemplate TargetType="RadioButton">
           <Grid Background="Transparent">
             <Border x:Name="Bg" CornerRadius="{DynamicResource Orbit.Radius.Small}" Background="Transparent" Margin="2"/>
-            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -732,7 +733,7 @@
   <Style x:Key="Orbit.Chip" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource Orbit.Brush.AccentSoft}"/>
     <Setter Property="CornerRadius" Value="{DynamicResource Orbit.Radius.Pill}"/>
-    <Setter Property="Padding" Value="8,2"/>
+    <Setter Property="Padding" Value="10,3"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
 </ResourceDictionary>

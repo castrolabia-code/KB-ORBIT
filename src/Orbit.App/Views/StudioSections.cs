@@ -150,7 +150,7 @@ public sealed partial class StudioWindow
         }
         name.Children.Add(UiFactory.Text(t.Name, "Orbit.Text.Subtitle", 13.5));
         sp.Children.Add(name);
-        var desc = UiFactory.Text(t.Description ?? string.Empty, "Orbit.Text.Caption");
+        var desc = UiFactory.Text(Loc.Has("theme." + t.Id) ? Loc.T("theme." + t.Id) : t.Description ?? string.Empty, "Orbit.Text.Caption");
         desc.Margin = new Thickness(2, 2, 2, 0);
         desc.Height = 30;
         desc.TextTrimming = TextTrimming.CharacterEllipsis;

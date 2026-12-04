@@ -38,6 +38,9 @@ public partial class App
             SizeToContent = SizeToContent.Manual,
         };
         stage.Show();
+        host.RebuildSearchIndex();
+        host.RefreshOrbitEntries();
+        await Task.Delay(1500);
         var fakeMonitor = new MonitorInfo("snapshot", new Rect(0, 0, 1920, 1080), new Rect(0, 0, 1920, 1032), 1.0, true);
 
         async Task Shot(string name, Func<FrameworkElement> build, double w, double h, bool backdrop = false)
@@ -47,11 +50,14 @@ public partial class App
             {
                 var el = build();
                 var holder = new Grid { Width = w, Height = h };
+                // A Canvas parent never constrains or clips its child, so the render is not limited by the runner's screen size.
+                var canvas = new Canvas();
                 if (backdrop) holder.SetResourceReference(Panel.BackgroundProperty, "Orbit.Brush.Background");
                 holder.Children.Add(el);
                 stage.Width = w;
                 stage.Height = h;
-                stage.Content = holder;
+                canvas.Children.Add(holder);
+                stage.Content = canvas;
                 await Settle();
                 holder.Measure(new Size(w, h));
                 holder.Arrange(new Rect(0, 0, w, h));
@@ -62,6 +68,7 @@ public partial class App
                 var enc = new PngBitmapEncoder();
                 enc.Frames.Add(BitmapFrame.Create(rtb));
                 using (var fs = File.Create(Path.Combine(dir, name + ".png"))) enc.Save(fs);
+                canvas.Children.Clear();
                 stage.Content = null;
                 report.Add(new { name, ok = true, ms = (DateTime.UtcNow - started).TotalMilliseconds });
             }
@@ -84,7 +91,7 @@ public partial class App
             await Shot($"{id}-desktop", () => new DesktopWindow(host, fakeMonitor).DetachRoot(), 1920, 1032);
             await Shot($"{id}-dock", () => new DockWindow(host).DetachRoot(), 900, 120, backdrop: true);
             await Shot($"{id}-studio-appearance", () => new StudioWindow(host, "appearance").DetachRoot("appearance"), 1120, 760);
-            await Shot($"{id}-command", () => new CommandWindow(host).DetachRoot("con"), 720, 520);
+            await Shot($"{id}-command", () => new CommandWindow(host).DetachRoot("set"), 720, 520);
             await Shot($"{id}-gallery", () => { var g = GalleryWindow.BuildContent(host); g.Margin = new Thickness(24); return g; }, 1240, 1180, backdrop: true);
         }
         // One pass over every Studio section and wizard step with the default theme.

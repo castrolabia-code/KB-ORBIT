@@ -248,4 +248,11 @@ S = {
 "widgets.open": ("Abrir widgets", "Open widgets"), "widgets.prevMonth": ("Mes anterior", "Previous month"), "widgets.recent": ("Recientes", "Recent"), "widgets.recentEmpty": ("Nada reciente todavía", "Nothing recent yet"),
 "widgets.system": ("Monitor del sistema", "System monitor"), "widgets.unavailable": ("No incluidos en esta versión", "Not included in this version"),
 "widgets.pendingNote": ("Clima y control multimedia requieren servicios externos o APIs adicionales; están previstos en la hoja de ruta. La carga de GPU se muestra como N/D.", "Weather and media controls need external services or extra APIs; they are on the roadmap. GPU load is shown as N/A."),
+# theme descriptions
+"theme.orbital-titanium": ("Titanio, grafito y celeste frío. El tema insignia de KB - ORBIT.", "Titanium, graphite and cool sky blue. The KB - ORBIT flagship theme."),
+"theme.arctic": ("Gris perla, hielo y blanco satinado.", "Pearl grey, ice and satin white."),
+"theme.carbon": ("Negro carbón y grafito con un celeste discreto. Elegancia ejecutiva.", "Carbon black and graphite with a discreet sky blue. Executive elegance."),
+"theme.deep-space": ("Negro espacial, azul profundo e iluminación orbital.", "Space black, deep blue and orbital lighting."),
+"theme.industrial": ("Acero, gris oscuro y ámbar. Materiales industriales refinados.", "Steel, dark grey and amber. Refined industrial materials."),
+"theme.absolute-minimal": ("Monocromático, sin efectos innecesarios. Máxima claridad y bajo consumo.", "Monochrome, no unnecessary effects. Maximum clarity and low usage."),
 }

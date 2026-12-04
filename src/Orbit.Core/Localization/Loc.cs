@@ -50,6 +50,8 @@ public static class Loc
         return [];
     }
 
+    public static bool Has(string key) => _current.ContainsKey(key) || _fallback.ContainsKey(key);
+
     public static string T(string key) =>
         _current.TryGetValue(key, out var v) ? v : _fallback.TryGetValue(key, out var f) ? f : key;
 

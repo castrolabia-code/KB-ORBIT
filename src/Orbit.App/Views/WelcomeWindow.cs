@@ -202,7 +202,7 @@ public sealed class WelcomeWindow : Window
         {
             var id = t.Id;
             var selected = _host.Config.Appearance.ThemeId == id;
-            var b = new Button { Style = UiFactory.S("Orbit.Button.Ghost"), Padding = new Thickness(4), Margin = new Thickness(0, 0, 10, 10), Width = 190 };
+            var b = new Button { Style = UiFactory.S("Orbit.Button.Ghost"), Padding = new Thickness(4), Margin = new Thickness(0, 0, 10, 10), Width = 190, HorizontalContentAlignment = HorizontalAlignment.Stretch };
             var inner = new StackPanel();
             var img = new Border { Height = 96, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(selected ? 2 : 1) };
             img.SetResourceReference(Border.BorderBrushProperty, selected ? "Orbit.Brush.Accent" : "Orbit.Brush.Border");

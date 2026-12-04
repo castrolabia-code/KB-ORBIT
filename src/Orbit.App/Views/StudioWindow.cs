@@ -317,7 +317,9 @@ public sealed partial class StudioWindow : Window
             set(e.NewValue);
         };
         host.Children.Add(s);
-        return Row(label, host, description);
+        var row = Row(label, host, description);
+        host.HorizontalAlignment = HorizontalAlignment.Stretch;
+        return row;
     }
 
     private static CheckBox Toggle(string label, bool value, Action<bool> set)

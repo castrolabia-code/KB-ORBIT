@@ -439,7 +439,7 @@ public sealed class DesktopWindow : Window, IDesktopSurface
             HorizontalScrollBarVisibility = vertical ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Hidden,
             VerticalScrollBarVisibility = vertical ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled,
             Focusable = false,
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = vertical ? VerticalAlignment.Top : VerticalAlignment.Center,
         };
         // Mouse wheel scrolls a long horizontal tab strip.
         scroll.PreviewMouseWheel += (_, e) =>
@@ -503,6 +503,11 @@ public sealed class DesktopWindow : Window, IDesktopSurface
             bar.VerticalAlignment = VerticalAlignment.Top;
             bar.HorizontalAlignment = HorizontalAlignment.Stretch;
         }
+        // Keep panels clear of a vertical bar: the canvas (and the snap guides) start beside it.
+        var inset = vertical ? 210 + 14 + 10 : 0;
+        var canvasMargin = new Thickness(placement == TabPlacement.Left ? inset : 0, 0, placement == TabPlacement.Right ? inset : 0, 0);
+        _canvas.Margin = canvasMargin;
+        _guides.Margin = canvasMargin;
         _barHost.Child = bar;
         _barHost.HorizontalAlignment = bar.HorizontalAlignment;
         _barHost.VerticalAlignment = bar.VerticalAlignment;
