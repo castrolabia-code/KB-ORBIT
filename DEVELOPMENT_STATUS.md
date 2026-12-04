@@ -29,8 +29,9 @@ Test classification used everywhere: **Aprobada** (passed) · **Fallida** (faile
 | Core | 97 unit tests (config, migrations, corruption recovery, capsules, search, layout, launch policy, safe import, themes/contrast, governor, i18n parity) on Linux | **Aprobada** |
 | Core | Same suite on Windows CI | **Aprobada** |
 | Build | Whole solution, Release, warnings as errors, Windows CI | **Aprobada** |
-| Runtime smoke | `--snapshot`: builds desktop, dock, Studio (16 sections), Command, gallery, wizard (6 steps) for 6 themes + left tabs + English; 55 renders, 0 exceptions | **Aprobada** (CI run 1) |
-| Visual QA | Review of CI renders | Run 1: defects found and fixed (offscreen clipping, slider width, left-tab overlap, wizard thumbnails, untranslated theme descriptions, gallery list height). Run 2: pending review |
+| Runtime smoke | `--snapshot`: builds desktop, dock, Studio (16 sections), Command, gallery, wizard (6 steps) for 6 themes + left tabs + English; 0 exceptions | **Aprobada** (CI runs 1 and 2) |
+| Runtime | Command search on the runner returned real Start Menu entries with extracted shell icons | **Aprobada** (CI run 2 render) |
+| Visual QA | Review of CI renders | Run 1: defects found and fixed (offscreen clipping, slider width, left-tab overlap, wizard thumbnails, untranslated theme descriptions, gallery list height). Run 2 (CI 47359434469): 56 renders, 0 exceptions, fixes confirmed | **Aprobada** (offscreen renders only) |
 | Packaging | Inno Setup compile, portable ZIP, SHA-256 | **Aprobada** (CI) |
 | Install / upgrade / uninstall on clean Windows 10 and 11 | | **Requiere hardware físico** |
 | Desktop layer: Alt+Tab, Win+D, fullscreen, Explorer restart, sleep/resume | | **Requiere hardware físico** |
@@ -43,7 +44,7 @@ Test classification used everywhere: **Aprobada** (passed) · **Fallida** (faile
 | Narrator / keyboard-only walkthrough | | **Requiere hardware físico** |
 | Crash → safe mode offer | | **Requiere hardware físico** |
 
-The snapshot process reported 372 MB working set after rendering all 55 views for six themes in one process.
+Distribution artifact of CI run 2: ~127 MB (self-contained installer + portable ZIP). The snapshot process reported 352–372 MB working set after rendering all 55 views for six themes in one process.
 This is **not** an idle measurement and says nothing yet about the 60–180 MB targets.
 
 ## Known limitations and decisions
@@ -56,7 +57,7 @@ This is **not** an idle measurement and says nothing yet about the 60–180 MB t
 - LICENSE is a draft pending legal review.
 
 ## Next steps
-1. Review CI run 2 snapshots; iterate on visual details.
+1. Decide on the two open Dependabot PRs (test-only packages).
 2. Physical test campaign: docs/testing/manual-test-plan.md.
 3. Performance measurements per docs/performance/method.md.
 4. Human listening review of the sound collections.
