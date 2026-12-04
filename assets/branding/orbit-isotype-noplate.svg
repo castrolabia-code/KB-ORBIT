@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#2C3744"/><stop offset="1" stop-color="#121921"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.10"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9D4DE" stop-opacity="0.7"/>
+      <stop offset="0.5" stop-color="#4A5866" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="ringFront" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#7E8E9E"/><stop offset="0.5" stop-color="#F4F8FB"/><stop offset="1" stop-color="#7E8E9E"/>
+    </linearGradient>
+    <linearGradient id="ringBack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7E8E9E" stop-opacity="0.55"/><stop offset="0.5" stop-color="#7E8E9E" stop-opacity="0.9"/><stop offset="1" stop-color="#7E8E9E" stop-opacity="0.55"/>
+    </linearGradient>
+    <radialGradient id="core" cx="0.4" cy="0.36" r="0.7">
+      <stop offset="0" stop-color="#D9F2FF"/><stop offset="0.55" stop-color="#79C9F2"/><stop offset="1" stop-color="#2D7FAE"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#79C9F2" stop-opacity="0.38"/><stop offset="1" stop-color="#79C9F2" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="upper"><rect x="0" y="0" width="512" height="256"/></clipPath>
+    <clipPath id="lower"><rect x="0" y="256" width="512" height="256"/></clipPath>
+  </defs>
+  
+  <circle cx="256" cy="256" r="120" fill="url(#glow)"/>
+  <g transform="rotate(-24 256 256)">
+    <ellipse cx="256" cy="256" rx="176" ry="62" fill="none" stroke="url(#ringBack)" stroke-width="16" clip-path="url(#upper)"/>
+  </g>
+  <circle cx="256" cy="256" r="70" fill="url(#core)"/>
+  <ellipse cx="236" cy="230" rx="26" ry="18" fill="#FFFFFF" opacity="0.55"/>
+  <g transform="rotate(-24 256 256)">
+    <ellipse cx="256" cy="256" rx="176" ry="62" fill="none" stroke="url(#ringFront)" stroke-width="18" clip-path="url(#lower)"/>
+  </g>
+  <circle cx="398.5" cy="169.3" r="13" fill="#EAF2F7"/>
+</svg>

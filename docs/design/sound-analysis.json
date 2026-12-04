@@ -1,0 +1,612 @@
+{
+  "pneumatic": {
+    "hover": {
+      "durationMs": 60,
+      "peakDbfs": -20.0,
+      "rmsDbfs": -33.1,
+      "spectralCentroidHz": 7157,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "confirm": {
+      "durationMs": 140,
+      "peakDbfs": -12.0,
+      "rmsDbfs": -29.9,
+      "spectralCentroidHz": 3927,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "tab_open": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -25.9,
+      "spectralCentroidHz": 3043,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "space_switch": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -25.5,
+      "spectralCentroidHz": 3073,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_open": {
+      "durationMs": 300,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.7,
+      "spectralCentroidHz": 3137,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_close": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -32.8,
+      "spectralCentroidHz": 3478,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_expand": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -25.7,
+      "spectralCentroidHz": 3081,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_collapse": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -32.7,
+      "spectralCentroidHz": 3488,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "save": {
+      "durationMs": 180,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -32.6,
+      "spectralCentroidHz": 3892,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "lock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -32.4,
+      "spectralCentroidHz": 3541,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "unlock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -25.2,
+      "spectralCentroidHz": 3082,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "error": {
+      "durationMs": 260,
+      "peakDbfs": -11.0,
+      "rmsDbfs": -23.5,
+      "spectralCentroidHz": 2015,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "ghost": {
+      "durationMs": 320,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -31.3,
+      "spectralCentroidHz": 3606,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "theme_change": {
+      "durationMs": 340,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.8,
+      "spectralCentroidHz": 3115,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "startup": {
+      "durationMs": 680,
+      "peakDbfs": -9.0,
+      "rmsDbfs": -21.9,
+      "spectralCentroidHz": 3063,
+      "startsSilent": true,
+      "endsSilent": true
+    }
+  },
+  "spaceship": {
+    "hover": {
+      "durationMs": 60,
+      "peakDbfs": -20.0,
+      "rmsDbfs": -33.9,
+      "spectralCentroidHz": 1601,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "confirm": {
+      "durationMs": 140,
+      "peakDbfs": -12.0,
+      "rmsDbfs": -26.3,
+      "spectralCentroidHz": 544,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "tab_open": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.7,
+      "spectralCentroidHz": 5994,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "space_switch": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -24.0,
+      "spectralCentroidHz": 4194,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_open": {
+      "durationMs": 300,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -25.0,
+      "spectralCentroidHz": 5375,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_close": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.4,
+      "spectralCentroidHz": 4013,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_expand": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -24.3,
+      "spectralCentroidHz": 5547,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_collapse": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.2,
+      "spectralCentroidHz": 4500,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "save": {
+      "durationMs": 180,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -29.1,
+      "spectralCentroidHz": 561,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "lock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.1,
+      "spectralCentroidHz": 3766,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "unlock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.7,
+      "spectralCentroidHz": 5897,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "error": {
+      "durationMs": 260,
+      "peakDbfs": -11.0,
+      "rmsDbfs": -21.9,
+      "spectralCentroidHz": 309,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "ghost": {
+      "durationMs": 320,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -25.3,
+      "spectralCentroidHz": 3880,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "theme_change": {
+      "durationMs": 340,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -25.3,
+      "spectralCentroidHz": 4006,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "startup": {
+      "durationMs": 680,
+      "peakDbfs": -9.0,
+      "rmsDbfs": -22.1,
+      "spectralCentroidHz": 4992,
+      "startsSilent": true,
+      "endsSilent": true
+    }
+  },
+  "magnetic": {
+    "hover": {
+      "durationMs": 60,
+      "peakDbfs": -20.0,
+      "rmsDbfs": -36.6,
+      "spectralCentroidHz": 2835,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "confirm": {
+      "durationMs": 140,
+      "peakDbfs": -12.0,
+      "rmsDbfs": -27.2,
+      "spectralCentroidHz": 723,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "tab_open": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -28.0,
+      "spectralCentroidHz": 5116,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "space_switch": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.8,
+      "spectralCentroidHz": 5873,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_open": {
+      "durationMs": 300,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.8,
+      "spectralCentroidHz": 5787,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_close": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.9,
+      "spectralCentroidHz": 492,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_expand": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.8,
+      "spectralCentroidHz": 5389,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_collapse": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.8,
+      "spectralCentroidHz": 493,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "save": {
+      "durationMs": 180,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -30.1,
+      "spectralCentroidHz": 755,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "lock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -28.1,
+      "spectralCentroidHz": 490,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "unlock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.9,
+      "spectralCentroidHz": 5261,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "error": {
+      "durationMs": 260,
+      "peakDbfs": -11.0,
+      "rmsDbfs": -25.8,
+      "spectralCentroidHz": 440,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "ghost": {
+      "durationMs": 320,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -29.0,
+      "spectralCentroidHz": 469,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "theme_change": {
+      "durationMs": 340,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -28.5,
+      "spectralCentroidHz": 5589,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "startup": {
+      "durationMs": 680,
+      "peakDbfs": -9.0,
+      "rmsDbfs": -22.5,
+      "spectralCentroidHz": 3693,
+      "startsSilent": true,
+      "endsSilent": true
+    }
+  },
+  "digital": {
+    "hover": {
+      "durationMs": 60,
+      "peakDbfs": -20.0,
+      "rmsDbfs": -31.4,
+      "spectralCentroidHz": 1850,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "confirm": {
+      "durationMs": 140,
+      "peakDbfs": -12.0,
+      "rmsDbfs": -20.6,
+      "spectralCentroidHz": 2272,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "tab_open": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.9,
+      "spectralCentroidHz": 1273,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "space_switch": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.4,
+      "spectralCentroidHz": 867,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_open": {
+      "durationMs": 300,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -24.0,
+      "spectralCentroidHz": 941,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_close": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -24.0,
+      "spectralCentroidHz": 1137,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_expand": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -24.0,
+      "spectralCentroidHz": 970,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_collapse": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -24.0,
+      "spectralCentroidHz": 1137,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "save": {
+      "durationMs": 180,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.7,
+      "spectralCentroidHz": 2258,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "lock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -24.0,
+      "spectralCentroidHz": 1114,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "unlock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.9,
+      "spectralCentroidHz": 1012,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "error": {
+      "durationMs": 260,
+      "peakDbfs": -11.0,
+      "rmsDbfs": -23.6,
+      "spectralCentroidHz": 717,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "ghost": {
+      "durationMs": 320,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -24.1,
+      "spectralCentroidHz": 1038,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "theme_change": {
+      "durationMs": 340,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -23.6,
+      "spectralCentroidHz": 748,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "startup": {
+      "durationMs": 680,
+      "peakDbfs": -9.0,
+      "rmsDbfs": -17.5,
+      "spectralCentroidHz": 1453,
+      "startsSilent": true,
+      "endsSilent": true
+    }
+  },
+  "hybrid": {
+    "hover": {
+      "durationMs": 60,
+      "peakDbfs": -20.0,
+      "rmsDbfs": -33.7,
+      "spectralCentroidHz": 5564,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "confirm": {
+      "durationMs": 140,
+      "peakDbfs": -12.0,
+      "rmsDbfs": -24.7,
+      "spectralCentroidHz": 1972,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "tab_open": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.9,
+      "spectralCentroidHz": 1591,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "space_switch": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -28.2,
+      "spectralCentroidHz": 2123,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_open": {
+      "durationMs": 300,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -28.7,
+      "spectralCentroidHz": 1588,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "panel_close": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.7,
+      "spectralCentroidHz": 2433,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_expand": {
+      "durationMs": 260,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -28.4,
+      "spectralCentroidHz": 1567,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "widget_collapse": {
+      "durationMs": 200,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.7,
+      "spectralCentroidHz": 2375,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "save": {
+      "durationMs": 180,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.4,
+      "spectralCentroidHz": 1700,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "lock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -27.7,
+      "spectralCentroidHz": 2488,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "unlock": {
+      "durationMs": 220,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -28.1,
+      "spectralCentroidHz": 1519,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "error": {
+      "durationMs": 260,
+      "peakDbfs": -11.0,
+      "rmsDbfs": -22.9,
+      "spectralCentroidHz": 574,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "ghost": {
+      "durationMs": 320,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -29.5,
+      "spectralCentroidHz": 2771,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "theme_change": {
+      "durationMs": 340,
+      "peakDbfs": -14.0,
+      "rmsDbfs": -29.3,
+      "spectralCentroidHz": 2217,
+      "startsSilent": true,
+      "endsSilent": true
+    },
+    "startup": {
+      "durationMs": 680,
+      "peakDbfs": -9.0,
+      "rmsDbfs": -24.2,
+      "spectralCentroidHz": 1391,
+      "startsSilent": true,
+      "endsSilent": true
+    }
+  }
+}
