@@ -1,0 +1,33 @@
+{
+  "id": "deep-space",
+  "name": "Deep Space",
+  "description": "Negro espacial, azul profundo e iluminación orbital.",
+  "isLight": false,
+  "wallpaper": "deep-space.jpg",
+  "defaultDepth": "high",
+  "colors": {
+    "Background": "#070B14",
+    "BackgroundAlt": "#0D1424",
+    "Surface": "#111A2C",
+    "SurfaceRaised": "#18233A",
+    "SurfaceSunken": "#0A101C",
+    "Border": "#23314C",
+    "BorderStrong": "#3B4E73",
+    "Highlight": "#8FB8E8",
+    "TextPrimary": "#E8F0FA",
+    "TextSecondary": "#9EB0C8",
+    "TextDisabled": "#55657E",
+    "Accent": "#79C9F2",
+    "AccentStrong": "#5AA8E0",
+    "AccentText": "#06101C",
+    "Success": "#6FD3A6",
+    "Warning": "#E8B866",
+    "Error": "#F07C7C",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.5,
+    "metal": 0.4,
+    "glass": 0.6
+  }
+}

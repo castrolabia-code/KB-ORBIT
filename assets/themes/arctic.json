@@ -1,0 +1,33 @@
+{
+  "id": "arctic",
+  "name": "Arctic",
+  "description": "Gris perla, hielo y blanco satinado.",
+  "isLight": true,
+  "wallpaper": "arctic.jpg",
+  "defaultDepth": "medium",
+  "colors": {
+    "Background": "#E4ECF2",
+    "BackgroundAlt": "#D5E0E8",
+    "Surface": "#F4F8FB",
+    "SurfaceRaised": "#FFFFFF",
+    "SurfaceSunken": "#E1E9EF",
+    "Border": "#C3CFD9",
+    "BorderStrong": "#8FA1B0",
+    "Highlight": "#FFFFFF",
+    "TextPrimary": "#101820",
+    "TextSecondary": "#44525F",
+    "TextDisabled": "#9AA8B4",
+    "Accent": "#227BB0",
+    "AccentStrong": "#1A6593",
+    "AccentText": "#FFFFFF",
+    "Success": "#1E8A5A",
+    "Warning": "#A86A0C",
+    "Error": "#C23B3B",
+    "Shadow": "#4A5E70"
+  },
+  "material": {
+    "gloss": 0.7,
+    "metal": 0.3,
+    "glass": 0.6
+  }
+}

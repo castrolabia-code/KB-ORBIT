@@ -1,0 +1,33 @@
+{
+  "id": "carbon",
+  "name": "Carbon",
+  "description": "Negro carbón y grafito con un celeste discreto. Elegancia ejecutiva.",
+  "isLight": false,
+  "wallpaper": "carbon.jpg",
+  "defaultDepth": "medium",
+  "colors": {
+    "Background": "#0C0F12",
+    "BackgroundAlt": "#15191E",
+    "Surface": "#171B20",
+    "SurfaceRaised": "#1F242A",
+    "SurfaceSunken": "#0F1215",
+    "Border": "#2B323A",
+    "BorderStrong": "#46515C",
+    "Highlight": "#8E9AA6",
+    "TextPrimary": "#E6EBEF",
+    "TextSecondary": "#9AA5AF",
+    "TextDisabled": "#58626C",
+    "Accent": "#6CB8DE",
+    "AccentStrong": "#4A9CC6",
+    "AccentText": "#071118",
+    "Success": "#62C597",
+    "Warning": "#D9AA5B",
+    "Error": "#E57373",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.35,
+    "metal": 0.5,
+    "glass": 0.3
+  }
+}

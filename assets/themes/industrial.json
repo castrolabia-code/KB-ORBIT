@@ -1,0 +1,33 @@
+{
+  "id": "industrial",
+  "name": "Industrial",
+  "description": "Acero, gris oscuro y ámbar. Materiales industriales refinados.",
+  "isLight": false,
+  "wallpaper": "industrial.jpg",
+  "defaultDepth": "medium",
+  "colors": {
+    "Background": "#1A1C1E",
+    "BackgroundAlt": "#26292C",
+    "Surface": "#2A2E32",
+    "SurfaceRaised": "#33383D",
+    "SurfaceSunken": "#1E2124",
+    "Border": "#43494F",
+    "BorderStrong": "#5E666E",
+    "Highlight": "#B4BCC4",
+    "TextPrimary": "#ECEEF0",
+    "TextSecondary": "#AEB5BC",
+    "TextDisabled": "#6A7178",
+    "Accent": "#E3A447",
+    "AccentStrong": "#C98A2E",
+    "AccentText": "#1A1208",
+    "Success": "#7FC49A",
+    "Warning": "#E3A447",
+    "Error": "#E07A6A",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.4,
+    "metal": 0.9,
+    "glass": 0.2
+  }
+}

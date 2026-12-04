@@ -1,0 +1,33 @@
+{
+  "id": "orbital-titanium",
+  "name": "Orbital Titanium",
+  "description": "Titanio, grafito y celeste frío. El tema insignia de KB - ORBIT.",
+  "isLight": false,
+  "wallpaper": "orbital-titanium.jpg",
+  "defaultDepth": "medium",
+  "colors": {
+    "Background": "#141B23",
+    "BackgroundAlt": "#202832",
+    "Surface": "#202832",
+    "SurfaceRaised": "#2A3440",
+    "SurfaceSunken": "#161D25",
+    "Border": "#3A4654",
+    "BorderStrong": "#596B7B",
+    "Highlight": "#A9B6C3",
+    "TextPrimary": "#EAF2F7",
+    "TextSecondary": "#A9B6C3",
+    "TextDisabled": "#657482",
+    "Accent": "#79C9F2",
+    "AccentStrong": "#4FB3E8",
+    "AccentText": "#0B1620",
+    "Success": "#6FD3A6",
+    "Warning": "#E8B866",
+    "Error": "#F07C7C",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.55,
+    "metal": 0.7,
+    "glass": 0.45
+  }
+}
