@@ -73,7 +73,7 @@
                     Effect="{DynamicResource Orbit.Effect.Shadow}" Margin="1"/>
             <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceMaterial}"/>
             <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceSheen}" IsHitTestVisible="False"/>
-            <Border CornerRadius="{DynamicResource Orbit.Radius}" BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" IsHitTestVisible="False"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius}" BorderBrush="{DynamicResource Orbit.Brush.NeonRim}" BorderThickness="1" IsHitTestVisible="False"/>
             <ContentPresenter Margin="{TemplateBinding Padding}"/>
           </Grid>
         </ControlTemplate>
@@ -498,7 +498,7 @@
           <Grid Margin="10">
             <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceSolid}" Effect="{DynamicResource Orbit.Effect.ShadowSoft}"/>
             <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}"
-                    BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" Padding="5" MinWidth="220">
+                    BorderBrush="{DynamicResource Orbit.Brush.NeonRim}" BorderThickness="1" Padding="5" MinWidth="220">
               <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
             </Border>
           </Grid>
@@ -721,7 +721,7 @@
             <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" Background="{DynamicResource Orbit.Brush.Background}"/>
             <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" Background="{DynamicResource Orbit.Brush.SurfaceMaterial}"/>
             <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" Background="{DynamicResource Orbit.Brush.SurfaceSheen}" IsHitTestVisible="False"/>
-            <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" IsHitTestVisible="False"/>
+            <Border CornerRadius="{DynamicResource Orbit.Radius.Large}" BorderBrush="{DynamicResource Orbit.Brush.NeonRim}" BorderThickness="1" IsHitTestVisible="False"/>
             <ContentPresenter/>
           </Grid>
         </ControlTemplate>

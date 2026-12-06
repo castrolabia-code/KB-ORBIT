@@ -237,6 +237,15 @@ public sealed class DockWindow : Window
         Motion.SlideIn(_card, o.X * 0.6, o.Y * 0.6, 220);
     }
 
+    private bool _minimized;
+
+    /// <summary>Hidden while ORBIT is minimized to the notification area.</summary>
+    public void SetMinimized(bool minimized)
+    {
+        _minimized = minimized;
+        ApplyVisibility();
+    }
+
     public void SetSuppressed(bool fullscreen)
     {
         _suppressed = fullscreen;
@@ -245,7 +254,7 @@ public sealed class DockWindow : Window
 
     private void ApplyVisibility()
     {
-        var hide = !_host.Config.Dock.Enabled || _suppressed || (_host.Ghost && _host.Config.Ghost.HideDock);
+        var hide = !_host.Config.Dock.Enabled || _suppressed || _minimized || (_host.Ghost && _host.Config.Ghost.HideDock);
         if (hide && IsVisible) Hide();
         else if (!hide && !IsVisible && IsLoaded) Show();
     }

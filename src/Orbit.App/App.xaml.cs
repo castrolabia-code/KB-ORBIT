@@ -79,7 +79,7 @@ public partial class App : Application
                 while (_activate.WaitOne())
                 {
                     if (_exiting) return;
-                    Dispatcher.BeginInvoke(() => OpenCommand());
+                    Dispatcher.BeginInvoke(() => { if (Minimized) RestoreOrbit(); else OpenCommand(); });
                 }
             }) { IsBackground = true, Name = "orbit-activate" };
             t.Start();
@@ -284,6 +284,27 @@ public partial class App : Application
         _studio.Activate();
     }
 
+    public bool Minimized { get; private set; }
+
+    /// <summary>Hides the desktop layer and the dock; the tray icon (and the Command hotkey) bring ORBIT back.</summary>
+    public void MinimizeOrbit()
+    {
+        if (Minimized || _host is null) return;
+        Minimized = true;
+        foreach (var d in _desktops) d.Hide();
+        _dock?.SetMinimized(true);
+        _host.SaveNow();
+        _tray?.Notify("KB - ORBIT", Loc.T("toast.minimized"));
+    }
+
+    public void RestoreOrbit()
+    {
+        if (!Minimized) return;
+        Minimized = false;
+        foreach (var d in _desktops) d.ShowBehind();
+        _dock?.SetMinimized(false);
+    }
+
     public void OpenWidgets() => _desktops.FirstOrDefault(d => d.IsPrimary)?.OpenWidgets();
 
     public void ShowWelcome()
@@ -332,6 +353,9 @@ public partial class App : Application
             case "capsule": QuickCapsule(); break;
             case "widgets": OpenWidgets(); break;
             case "mute": ToggleMute(); break;
+            case "minimize": MinimizeOrbit(); break;
+            case "wallNext": Host.CycleWallpaper(1); break;
+            case "wallPrev": Host.CycleWallpaper(-1); break;
             case "gallery": new GalleryWindow(Host).Show(); break;
             default: Log.Warn("unknown action " + id); break;
         }

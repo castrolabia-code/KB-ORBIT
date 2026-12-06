@@ -97,6 +97,7 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         host.SpacesChanged += Rebuild;
         host.ConfigReplaced += Rebuild;
         host.AppearanceChanged += OnAppearanceChanged;
+        host.WallpaperChanged += OnWallpaperChanged;
         host.GhostChanged += ApplyGhost;
         host.Toast += ShowToast;
 
@@ -109,6 +110,14 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         };
         PreviewKeyDown += OnKey;
         Rebuild();
+    }
+
+    /// <summary>Shows the layer again after a minimize, back at the bottom of the Z-order.</summary>
+    public void ShowBehind()
+    {
+        Show();
+        WindowBehaviors.PinToBottom(this);
+        Motion.FadeIn(_root, 260);
     }
 
     // ------------------------------------------------------------------ monitor placement
@@ -235,6 +244,16 @@ public sealed class DesktopWindow : Window, IDesktopSurface
             RebuildPanels();
             Motion.Animate(_canvas, OpacityProperty, 0, 1, 200, Motion.Damped);
             Motion.Settle(_canvas, 0.985, 260);
+        });
+    }
+
+    private void OnWallpaperChanged()
+    {
+        // Crossfade: the old image dims out, the new one fades in.
+        Motion.Animate(_wallpaper, OpacityProperty, null, 0.25, 110, Motion.Damped, () =>
+        {
+            LoadWallpaper(force: true);
+            Motion.Animate(_wallpaper, OpacityProperty, 0.25, 1, 320, Motion.Damped);
         });
     }
 
@@ -466,6 +485,11 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         actions.Children.Add(UiFactory.IconButton(Glyphs.Ghost, Loc.T("bar.ghost") + "  (" + _host.Config.Hotkeys.Ghost + ")", () => _host.ToggleGhost()));
         actions.Children.Add(UiFactory.IconButton(Glyphs.Widgets, Loc.T("bar.widgets"), () => _widgets?.Toggle()));
         actions.Children.Add(UiFactory.IconButton(Glyphs.Settings, "ORBIT Studio", () => App.Instance.OpenStudio()));
+        Button? wallBtn = null;
+        wallBtn = UiFactory.IconButton(Glyphs.Palette, Loc.T("bar.wallpapers"), () => WallpaperFlyout.Show(_host, wallBtn!, s => PickWallpaper(s)));
+        actions.Children.Insert(actions.Children.Count - 1, wallBtn);
+        var minBtn = UiFactory.IconButton(Glyphs.Minimize, Loc.T("bar.minimize"), () => App.Instance.MinimizeOrbit());
+        actions.Children.Add(minBtn);
         if (_host.StudioSilenceActive)
         {
             var chip = new Border { Style = UiFactory.S("Orbit.Chip"), Margin = new Thickness(6, 0, 6, 0), ToolTip = Loc.T("silence.activeTip", _host.StudioSilence.ActiveProcess ?? "") };
@@ -574,9 +598,7 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Loc.T("space.wallpaperFilter") + "|*.jpg;*.jpeg;*.png;*.bmp" };
         if (dlg.ShowDialog() != true) return;
         if (new FileInfo(dlg.FileName).Length > 64 * 1024 * 1024) { _host.ShowToast(Loc.T("toast.fileTooLarge")); return; }
-        s.Wallpaper = dlg.FileName;
-        LoadWallpaper(true);
-        _host.MarkDirty();
+        _host.SetWallpaper(s, dlg.FileName);
     }
 
     private void MoveSpace(OrbitSpace s, int delta)
@@ -774,6 +796,7 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         _host.SpacesChanged -= Rebuild;
         _host.ConfigReplaced -= Rebuild;
         _host.AppearanceChanged -= OnAppearanceChanged;
+        _host.WallpaperChanged -= OnWallpaperChanged;
         _host.GhostChanged -= ApplyGhost;
         _host.Toast -= ShowToast;
         _widgets?.Dispose();

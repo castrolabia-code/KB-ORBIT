@@ -161,9 +161,46 @@ public sealed class OrbitHost : IDisposable
         Sound.Suppressed = SafeMode || !Effects.SoundsAllowed || active;
     }
 
+    public static string WallpaperDir => Path.Combine(AppContext.BaseDirectory, "Wallpapers");
+
+    /// <summary>Raised when a space's wallpaper changes without a theme change.</summary>
+    public event Action? WallpaperChanged;
+
+    /// <summary>Built-in wallpapers (file names), neon collection first.</summary>
+    public IReadOnlyList<string> BuiltInWallpapers() =>
+        Directory.Exists(WallpaperDir)
+            ? Directory.GetFiles(WallpaperDir, "*.jpg").Select(Path.GetFileName).OfType<string>()
+                .Where(n => !n.StartsWith("thumb-", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(n => n.StartsWith("neon-", StringComparison.OrdinalIgnoreCase) ? 0 : 1).ThenBy(n => n, StringComparer.OrdinalIgnoreCase).ToList()
+            : [];
+
+    public void SetWallpaper(OrbitSpace space, string? value)
+    {
+        space.Wallpaper = value;
+        WallpaperChanged?.Invoke();
+        MarkDirty();
+    }
+
+    /// <summary>Steps the active space through the built-in wallpapers.</summary>
+    public void CycleWallpaper(int delta)
+    {
+        var list = BuiltInWallpapers();
+        if (list.Count == 0) return;
+        var current = Path.GetFileName(WallpaperPath(ActiveSpace));
+        var i = list.ToList().FindIndex(n => string.Equals(n, current, StringComparison.OrdinalIgnoreCase));
+        var next = list[((i < 0 ? 0 : i + delta) % list.Count + list.Count) % list.Count];
+        SetWallpaper(ActiveSpace, "wp:" + next);
+    }
+
     public string WallpaperPath(OrbitSpace? space)
     {
         var custom = space?.Wallpaper;
+        if (custom is not null && custom.StartsWith("wp:", StringComparison.Ordinal))
+        {
+            var builtIn = Path.Combine(WallpaperDir, Path.GetFileName(custom[3..]));
+            if (File.Exists(builtIn)) return builtIn;
+            custom = null;
+        }
         if (!string.IsNullOrWhiteSpace(custom) && !custom.StartsWith("builtin:", StringComparison.Ordinal) && File.Exists(custom))
         {
             return custom;
@@ -370,7 +407,8 @@ public sealed class OrbitHost : IDisposable
             ("action.ghost", "action:ghost", Glyphs.Ghost), ("action.newPanel", "action:newPanel", Glyphs.Add),
             ("action.lockLayout", "action:lock", Glyphs.Lock), ("action.capsule", "action:capsule", Glyphs.Save),
             ("action.widgets", "action:widgets", Glyphs.Widgets), ("action.mute", "action:mute", Glyphs.Mute),
-            ("action.gallery", "action:gallery", Glyphs.Palette),
+            ("action.gallery", "action:gallery", Glyphs.Palette), ("action.minimize", "action:minimize", Glyphs.Minimize),
+            ("action.wallNext", "action:wallNext", Glyphs.Forward), ("action.wallPrev", "action:wallPrev", Glyphs.Back),
         };
         Search.Replace(SearchCategory.Action, actions.Select(a =>
             new SearchEntry(Loc.T(a.Key), Loc.T("search.action"), SearchCategory.Action, a.Id, ItemKind.SystemTool, a.Glyph)));

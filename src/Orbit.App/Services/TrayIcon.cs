@@ -31,7 +31,8 @@ public sealed class TrayIcon : IDisposable
         {
             if (e.Button == Forms.MouseButtons.Left)
             {
-                if (_host.Ghost) _host.SetGhost(false);
+                if (App.Instance.Minimized) App.Instance.RestoreOrbit();
+                else if (_host.Ghost) _host.SetGhost(false);
                 else App.Instance.OpenCommand();
             }
         };
@@ -42,6 +43,9 @@ public sealed class TrayIcon : IDisposable
         var m = new ContextMenu();
         m.Items.Add(UiFactory.Menu("ORBIT Command", () => App.Instance.OpenCommand(), Glyphs.Search, _host.Config.Hotkeys.Command));
         m.Items.Add(UiFactory.Menu("ORBIT Studio", () => App.Instance.OpenStudio(), Glyphs.Settings, _host.Config.Hotkeys.Studio));
+        m.Items.Add(App.Instance.Minimized
+            ? UiFactory.Menu(Loc.T("tray.restore"), App.Instance.RestoreOrbit, Glyphs.Window)
+            : UiFactory.Menu(Loc.T("bar.minimize"), App.Instance.MinimizeOrbit, Glyphs.Minimize));
         m.Items.Add(UiFactory.Menu(Loc.T(_host.Ghost ? "ghost.restore" : "menu.ghost"), _host.ToggleGhost, Glyphs.Ghost, _host.Config.Hotkeys.Ghost));
         m.Items.Add(UiFactory.Menu(Loc.T("menu.capsule"), () => App.Instance.QuickCapsule(), Glyphs.Save));
         m.Items.Add(UiFactory.Menu(Loc.T(_host.Config.Sound.Enabled ? "menu.mute" : "menu.unmute"), App.Instance.ToggleMute, _host.Config.Sound.Enabled ? Glyphs.Mute : Glyphs.Volume));
@@ -53,6 +57,13 @@ public sealed class TrayIcon : IDisposable
         m.IsOpen = true;
         // A context menu needs a foreground window to close correctly when clicking elsewhere.
         if (PresentationSource.FromVisual(m) is System.Windows.Interop.HwndSource src) Orbit.Windows.WindowBehaviors.BringToFront(src.Handle);
+    }
+
+    public void Notify(string title, string text)
+    {
+        _icon.BalloonTipTitle = title;
+        _icon.BalloonTipText = text;
+        _icon.ShowBalloonTip(3000);
     }
 
     public void Dispose()
