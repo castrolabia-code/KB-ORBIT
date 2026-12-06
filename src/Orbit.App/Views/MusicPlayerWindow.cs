@@ -74,6 +74,9 @@ public sealed class MusicPlayerWindow : Window
         AllowDrop = true;
         Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/KB-ORBIT;component/Assets/orbit-isotype-256.png"));
 
+        SetResourceReference(ForegroundProperty, "Orbit.Brush.TextPrimary");
+        foreach (var t in new[] { _title, _info, _miniTitle }) t.SetResourceReference(TextBlock.ForegroundProperty, "Orbit.Brush.TextPrimary");
+        _frame.SetResourceReference(ForegroundProperty, "Orbit.Brush.TextPrimary");
         _frame.Style = UiFactory.S("Orbit.WindowFrame");
         _frame.Content = _host2;
         Content = _frame;
