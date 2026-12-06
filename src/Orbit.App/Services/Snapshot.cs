@@ -122,9 +122,9 @@ public partial class App
             };
             var extras = new[]
             {
-                Extra("Estudio", 48, 300, 520, 300, "neon-synthwave.jpg", 6, 0),
-                Extra("Multimedia", 600, 300, 400, 300, "neon-aurora.jpg", 4, 6),
-                Extra("Proyectos", 1032, 96, 360, 240, "neon-circuit.jpg", 5, 2),
+                Extra("Estudio", 64, 384, 540, 300, "neon-synthwave.jpg", 6, 0),
+                Extra("Multimedia", 628, 384, 440, 300, "neon-aurora.jpg", 4, 6),
+                Extra("Proyectos", 804, 112, 380, 236, "neon-circuit.jpg", 5, 2),
             };
             space.Panels.AddRange(extras);
             foreach (var t in new[] { "neon-pulse", "cyber-grid", "synthwave" })
