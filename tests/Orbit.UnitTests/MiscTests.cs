@@ -16,7 +16,7 @@ public class ThemeTests
         JsonSerializer.Deserialize<ThemeDefinition>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "themes", file)), OrbitJson.Options)!;
 
     [Fact]
-    public void Six_factory_themes_exist() => Assert.Equal(6, ThemeFiles().Count());
+    public void Eleven_factory_themes_exist() => Assert.Equal(11, ThemeFiles().Count());
 
     [Theory]
     [MemberData(nameof(ThemeFiles))]

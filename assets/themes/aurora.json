@@ -1,0 +1,35 @@
+{
+  "id": "aurora",
+  "name": "Aurora",
+  "description": "Verde boreal y violeta sobre noche polar.",
+  "isLight": false,
+  "wallpaper": "neon-aurora.jpg",
+  "defaultDepth": "high",
+  "colors": {
+    "Background": "#030814",
+    "BackgroundAlt": "#0A1530",
+    "Surface": "#0B1730",
+    "SurfaceRaised": "#122245",
+    "SurfaceSunken": "#050C1C",
+    "Border": "#1E3866",
+    "BorderStrong": "#3560A3",
+    "Highlight": "#9CFFE0",
+    "TextPrimary": "#EEFBFF",
+    "TextSecondary": "#A3C4D6",
+    "TextDisabled": "#4F6A80",
+    "Accent": "#2BFFB0",
+    "AccentStrong": "#12D992",
+    "AccentText": "#021A10",
+    "Accent2": "#A86BFF",
+    "Success": "#5CFF9E",
+    "Warning": "#FFCE5C",
+    "Error": "#FF6B7A",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.7,
+    "metal": 0.2,
+    "glass": 0.8,
+    "neon": 1.0
+  }
+}

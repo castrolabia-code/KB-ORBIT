@@ -1,0 +1,35 @@
+{
+  "id": "cyber-grid",
+  "name": "Cyber Grid",
+  "description": "Retícula cian y verde lima, estilo terminal del futuro.",
+  "isLight": false,
+  "wallpaper": "neon-cyber-grid.jpg",
+  "defaultDepth": "high",
+  "colors": {
+    "Background": "#020A0E",
+    "BackgroundAlt": "#05161D",
+    "Surface": "#071C24",
+    "SurfaceRaised": "#0B2933",
+    "SurfaceSunken": "#030F14",
+    "Border": "#0F4250",
+    "BorderStrong": "#1A7A8C",
+    "Highlight": "#7CF6FF",
+    "TextPrimary": "#E8FFFD",
+    "TextSecondary": "#93D6D2",
+    "TextDisabled": "#4A7473",
+    "Accent": "#00E5FF",
+    "AccentStrong": "#00B8D4",
+    "AccentText": "#00161A",
+    "Accent2": "#B6FF3D",
+    "Success": "#3DFF8A",
+    "Warning": "#FFD54D",
+    "Error": "#FF5C6E",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.7,
+    "metal": 0.2,
+    "glass": 0.8,
+    "neon": 1.0
+  }
+}

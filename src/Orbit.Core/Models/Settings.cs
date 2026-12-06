@@ -15,7 +15,7 @@ public sealed class DockSettings
 
 public sealed class AppearanceSettings
 {
-    public string ThemeId { get; set; } = "orbital-titanium";
+    public string ThemeId { get; set; } = "neon-pulse";
     public DepthLevel Depth { get; set; } = DepthLevel.Medium;
     public double Relief { get; set; } = 0.6;
     public double Shadow { get; set; } = 0.6;

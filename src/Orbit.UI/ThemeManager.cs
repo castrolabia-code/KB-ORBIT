@@ -50,7 +50,7 @@ public sealed class ThemeManager
     public ThemeDefinition Get(string id) =>
         _themes.TryGetValue(id, out var t) ? t : _themes.GetValueOrDefault("orbital-titanium") ?? _themes.Values.FirstOrDefault() ?? Fallback();
 
-    public static readonly string[] FactoryOrder = ["orbital-titanium", "arctic", "carbon", "deep-space", "industrial", "absolute-minimal"];
+    public static readonly string[] FactoryOrder = ["neon-pulse", "synthwave", "cyber-grid", "aurora", "nebula", "orbital-titanium", "arctic", "carbon", "deep-space", "industrial", "absolute-minimal"];
 
     public IEnumerable<ThemeDefinition> Ordered() =>
         _themes.Values.OrderBy(t => Array.IndexOf(FactoryOrder, t.Id) is var i && i < 0 ? 99 : i).ThenBy(t => t.Name);
@@ -110,6 +110,33 @@ public sealed class ThemeManager
         _target["Orbit.Brush.Field"] = Frozen(new SolidColorBrush(light ? WithAlpha(Colors.White, 0.85) : WithAlpha(C("SurfaceSunken"), 0.9)));
         _target["Orbit.Brush.Track"] = Frozen(new SolidColorBrush(WithAlpha(C("TextPrimary"), light ? 0.14 : 0.16)));
 
+        // Neon layer: a second accent drives gradients, rims and glows. Themes without Accent2 get a
+        // derived partner hue so every theme has colour, but only "neon" themes light their rims.
+        var neon = Math.Clamp(theme.Material.GetValueOrDefault("neon", 0), 0, 1) * (minimal ? 0 : 1);
+        var accent2 = theme.Colors.TryGetValue("Accent2", out var a2) && ColorUtil.TryParse(a2, out _) ? ToColor(a2) : Blend(accent, hl, 0.45);
+        _target["Orbit.Color.Accent2"] = accent2;
+        _target["Orbit.Brush.Accent2"] = Frozen(new SolidColorBrush(accent2));
+        _target["Orbit.Theme.Neon"] = neon > 0.01;
+        _target["Orbit.Brush.NeonGradient"] = Frozen(Gradient(0, (accent, 0), (accent2, 1)));
+        _target["Orbit.Brush.NeonGradientSoft"] = Frozen(Gradient(0, (WithAlpha(accent, 0.30), 0), (WithAlpha(accent2, 0.22), 1)));
+        _target["Orbit.Brush.HeroGradient"] = Frozen(Diagonal(
+            (WithAlpha(accent, light ? 0.22 : 0.42), 0), (WithAlpha(Blend(accent, accent2, 0.5), light ? 0.14 : 0.24), 0.55), (WithAlpha(accent2, light ? 0.10 : 0.30), 1)));
+        _target["Orbit.Brush.NeonRim"] = neon > 0.01
+            ? Frozen(Diagonal((WithAlpha(accent, 0.55 + 0.35 * neon), 0), (WithAlpha(C("Border"), 0.7), 0.5), (WithAlpha(accent2, 0.45 + 0.35 * neon), 1)))
+            : _target["Orbit.Brush.RimLight"];
+        if (neon > 0.01)
+        {
+            _target["Orbit.Brush.AccentBar"] = Frozen(Gradient(0, (accent, 0), (accent2, 1)));
+            _target["Orbit.Brush.Selected"] = Frozen(Gradient(0, (WithAlpha(accent, 0.30), 0), (WithAlpha(accent2, 0.16), 1)));
+            _target["Orbit.Brush.TabStrip"] = Frozen(Gradient(0, (WithAlpha(C("Background"), 0.62), 0), (WithAlpha(Blend(C("Background"), accent, 0.10), 0.62), 1)));
+        }
+        _target["Orbit.Effect.NeonGlow"] = fx.UseGloss && !minimal
+            ? Frozen(new DropShadowEffect { BlurRadius = 18 + 10 * neon, ShadowDepth = 0, Opacity = 0.55 + 0.35 * neon, Color = accent, RenderingBias = RenderingBias.Performance })
+            : null!;
+        _target["Orbit.Effect.NeonGlow2"] = fx.UseGloss && !minimal
+            ? Frozen(new DropShadowEffect { BlurRadius = 18 + 10 * neon, ShadowDepth = 0, Opacity = 0.55 + 0.35 * neon, Color = accent2, RenderingBias = RenderingBias.Performance })
+            : null!;
+
         _target["Orbit.Radius"] = new CornerRadius(a.CornerRadius);
         _target["Orbit.Radius.Small"] = new CornerRadius(Math.Max(2, a.CornerRadius * 0.55));
         _target["Orbit.Radius.Large"] = new CornerRadius(a.CornerRadius * 1.3);
@@ -157,6 +184,13 @@ public sealed class ThemeManager
     private static LinearGradientBrush Gradient(double angle, params (Color C, double O)[] stops)
     {
         var b = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = angle >= 90 ? new Point(0, 1) : new Point(1, 0) };
+        foreach (var (c, o) in stops) b.GradientStops.Add(new GradientStop(c, o));
+        return b;
+    }
+
+    private static LinearGradientBrush Diagonal(params (Color C, double O)[] stops)
+    {
+        var b = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
         foreach (var (c, o) in stops) b.GradientStops.Add(new GradientStop(c, o));
         return b;
     }

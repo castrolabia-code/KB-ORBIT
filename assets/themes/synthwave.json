@@ -1,0 +1,35 @@
+{
+  "id": "synthwave",
+  "name": "Synthwave",
+  "description": "Atardecer retro: rosa neón, naranja y púrpura.",
+  "isLight": false,
+  "wallpaper": "neon-synthwave.jpg",
+  "defaultDepth": "high",
+  "colors": {
+    "Background": "#0E0418",
+    "BackgroundAlt": "#1E0833",
+    "Surface": "#1A0930",
+    "SurfaceRaised": "#290F47",
+    "SurfaceSunken": "#10051E",
+    "Border": "#4A1A6E",
+    "BorderStrong": "#8A2DB0",
+    "Highlight": "#FFB3E6",
+    "TextPrimary": "#FFF0FA",
+    "TextSecondary": "#E0B3D6",
+    "TextDisabled": "#7A5578",
+    "Accent": "#FF4FA3",
+    "AccentStrong": "#E02E85",
+    "AccentText": "#1A0210",
+    "Accent2": "#FFA43D",
+    "Success": "#4DFFC3",
+    "Warning": "#FFD24D",
+    "Error": "#FF5C5C",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.7,
+    "metal": 0.2,
+    "glass": 0.8,
+    "neon": 1.0
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "nebula",
+  "name": "Nebula",
+  "description": "Nubes cósmicas en magenta y azul eléctrico.",
+  "isLight": false,
+  "wallpaper": "neon-nebula.jpg",
+  "defaultDepth": "high",
+  "colors": {
+    "Background": "#05030D",
+    "BackgroundAlt": "#100A22",
+    "Surface": "#120C26",
+    "SurfaceRaised": "#1B1238",
+    "SurfaceSunken": "#08051A",
+    "Border": "#2F2260",
+    "BorderStrong": "#5B42A8",
+    "Highlight": "#B9A6FF",
+    "TextPrimary": "#F3EEFF",
+    "TextSecondary": "#B4A8D9",
+    "TextDisabled": "#625A85",
+    "Accent": "#8B6BFF",
+    "AccentStrong": "#6E4CF0",
+    "AccentText": "#0A0420",
+    "Accent2": "#FF3FD8",
+    "Success": "#3DFFB0",
+    "Warning": "#FFC24D",
+    "Error": "#FF5C7A",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.7,
+    "metal": 0.2,
+    "glass": 0.8,
+    "neon": 1.0
+  }
+}

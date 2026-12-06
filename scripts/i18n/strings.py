@@ -255,4 +255,9 @@ S = {
 "theme.deep-space": ("Negro espacial, azul profundo e iluminación orbital.", "Space black, deep blue and orbital lighting."),
 "theme.industrial": ("Acero, gris oscuro y ámbar. Materiales industriales refinados.", "Steel, dark grey and amber. Refined industrial materials."),
 "theme.absolute-minimal": ("Monocromático, sin efectos innecesarios. Máxima claridad y bajo consumo.", "Monochrome, no unnecessary effects. Maximum clarity and low usage."),
+"theme.neon-pulse": ("Magenta y cian eléctricos sobre violeta nocturno.", "Electric magenta and cyan over night violet."),
+"theme.synthwave": ("Atardecer retro: rosa neón, naranja y púrpura.", "Retro sunset: neon pink, orange and purple."),
+"theme.cyber-grid": ("Retícula cian y verde lima, estilo terminal del futuro.", "Cyan and lime grid, a terminal from the future."),
+"theme.aurora": ("Verde boreal y violeta sobre noche polar.", "Boreal green and violet over a polar night."),
+"theme.nebula": ("Nubes cósmicas en magenta y azul eléctrico.", "Cosmic clouds in magenta and electric blue."),
 }

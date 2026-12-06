@@ -1,0 +1,35 @@
+{
+  "id": "neon-pulse",
+  "name": "Neon Pulse",
+  "description": "Magenta y cian eléctricos sobre violeta nocturno.",
+  "isLight": false,
+  "wallpaper": "neon-pulse.jpg",
+  "defaultDepth": "high",
+  "colors": {
+    "Background": "#0A0614",
+    "BackgroundAlt": "#140A26",
+    "Surface": "#160C2A",
+    "SurfaceRaised": "#21113D",
+    "SurfaceSunken": "#0D0719",
+    "Border": "#3A1E66",
+    "BorderStrong": "#6B3BB8",
+    "Highlight": "#E39BFF",
+    "TextPrimary": "#F7EEFF",
+    "TextSecondary": "#C3A9E6",
+    "TextDisabled": "#6E5A8C",
+    "Accent": "#FF3FD8",
+    "AccentStrong": "#E01FBC",
+    "AccentText": "#16031A",
+    "Accent2": "#2EE6FF",
+    "Success": "#3DFFB0",
+    "Warning": "#FFC24D",
+    "Error": "#FF5C7A",
+    "Shadow": "#000000"
+  },
+  "material": {
+    "gloss": 0.7,
+    "metal": 0.2,
+    "glass": 0.8,
+    "neon": 1.0
+  }
+}
