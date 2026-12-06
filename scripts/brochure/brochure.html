@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>KB - ORBIT — Personaliza tu escritorio con estilo</title>
+<style>
+@font-face { font-family: "Sora"; src: url("fonts/Sora-300.ttf"); font-weight: 300; }
+@font-face { font-family: "Sora"; src: url("fonts/Sora-400.ttf"); font-weight: 400; }
+@font-face { font-family: "Sora"; src: url("fonts/Sora-500.ttf"); font-weight: 500; }
+@font-face { font-family: "Sora"; src: url("fonts/Sora-600.ttf"); font-weight: 600; }
+@font-face { font-family: "Sora"; src: url("fonts/Sora-700.ttf"); font-weight: 700; }
+@font-face { font-family: "Sora"; src: url("fonts/Sora-800.ttf"); font-weight: 800; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-400.ttf"); font-weight: 400; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-500.ttf"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-600.ttf"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter-700.ttf"); font-weight: 700; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-400.ttf"); font-weight: 400; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-500.ttf"); font-weight: 500; }
+@page { size: A4; margin: 0; }
+:root {
+  --bg: #07040F; --ink: #F4EEFF; --muted: #B9ACD6; --dim: #7E7399;
+  --magenta: #FF3FD8; --cyan: #2EE6FF; --violet: #8B5CFF; --lime: #B6FF3D; --orange: #FFA43D;
+  --card: rgba(255,255,255,0.045); --line: rgba(255,255,255,0.10);
+  --grad: linear-gradient(100deg, #FF3FD8 0%, #A86BFF 50%, #2EE6FF 100%);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); }
+body { font-family: "Inter", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; font-feature-settings: "ss01", "cv11"; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; padding: 17mm 16mm 15mm; background:
+  radial-gradient(60% 40% at 100% 0%, rgba(255,63,216,0.16), transparent 70%),
+  radial-gradient(55% 40% at 0% 100%, rgba(46,230,255,0.13), transparent 70%),
+  var(--bg); }
+.page::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35;
+  background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+  background-size: 9mm 9mm; mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+.page > * { position: relative; }
+h1, h2, h3 { font-family: "Sora", sans-serif; letter-spacing: -0.02em; }
+h2 { font-size: 27pt; line-height: 1.08; font-weight: 700; }
+h3 { font-size: 11.5pt; font-weight: 600; letter-spacing: -0.005em; }
+p { font-size: 9.6pt; line-height: 1.55; color: var(--muted); }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eyebrow { font-family: "JetBrains Mono", monospace; font-size: 7.6pt; letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); margin-bottom: 4mm; display: flex; align-items: center; gap: 3mm; }
+.eyebrow::before { content: ""; width: 9mm; height: 1.5px; background: var(--grad); }
+.lead { font-size: 11pt; line-height: 1.6; color: #D7CCF0; max-width: 150mm; margin-top: 5mm; }
+.footer { position: absolute; left: 16mm; right: 16mm; bottom: 9mm; display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 6.8pt; color: var(--dim); letter-spacing: .12em; text-transform: uppercase; }
+.footer b { color: var(--muted); font-weight: 500; }
+.shot { border-radius: 3.2mm; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 0 0 1px rgba(255,63,216,0.18), 0 14px 40px rgba(0,0,0,.6), 0 0 38px rgba(255,63,216,0.18); background: #000; }
+.shot img { display: block; width: 100%; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 3.5mm; padding: 4.4mm 4.6mm; position: relative; overflow: hidden; }
+.card::after { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 1.6px; background: var(--grad); opacity: .75; }
+.icon { width: 9mm; height: 9mm; border-radius: 2.6mm; display: grid; place-items: center; background: linear-gradient(135deg, rgba(255,63,216,.95), rgba(46,230,255,.95)); box-shadow: 0 0 16px rgba(255,63,216,.35); margin-bottom: 3.2mm; }
+.icon svg { width: 5mm; height: 5mm; stroke: #12041A; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chip { display: inline-flex; align-items: center; gap: 2mm; padding: 1.6mm 3.4mm; border-radius: 99px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05); font-size: 8pt; color: #E9E0FF; font-weight: 500; }
+.chip i { width: 1.8mm; height: 1.8mm; border-radius: 50%; background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
+.chip.c i { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.card p { font-size: 8.7pt; line-height: 1.5; margin-top: 1.6mm; }
+ul.ticks { list-style: none; }
+ul.ticks li { font-size: 9.2pt; line-height: 1.45; color: #D7CCF0; padding-left: 6mm; position: relative; margin: 2.1mm 0; }
+ul.ticks li::before { content: ""; position: absolute; left: 0; top: 1.3mm; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: var(--grad); box-shadow: 0 0 8px rgba(255,63,216,.5); }
+ul.ticks li b { color: var(--ink); font-weight: 600; }
+
+.feat .card { padding: 3.8mm 4.2mm; }
+.feat .icon { width: 8mm; height: 8mm; margin-bottom: 2.4mm; }
+.feat .card p { font-size: 8.3pt; line-height: 1.45; }
+/* ---------- cover */
+.cover { padding: 0; background: #05020B; }
+.cover .bg { position: absolute; inset: 0; background: url("img/wall-neon-pulse.jpg") center/cover; opacity: .9; }
+.cover .bg::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(180deg, rgba(5,2,11,.55) 0%, rgba(5,2,11,.15) 30%, rgba(5,2,11,.35) 55%, rgba(5,2,11,.97) 82%, #05020B 100%); }
+.cover .top { position: absolute; left: 16mm; right: 16mm; top: 14mm; display: flex; justify-content: space-between; align-items: center; }
+.brand { display: flex; align-items: center; gap: 3mm; font-family: "JetBrains Mono", monospace; font-size: 7.6pt; letter-spacing: .25em; text-transform: uppercase; color: #E8DDFF; }
+.brand img { width: 9mm; height: 9mm; }
+.cover .title { position: absolute; left: 16mm; right: 16mm; top: 34mm; }
+.cover h1 { font-size: 66pt; font-weight: 800; line-height: .95; letter-spacing: -0.045em; }
+.cover h1 .dash { color: rgba(255,255,255,.55); font-weight: 300; }
+.cover .sub { font-family: "Sora"; font-size: 17pt; font-weight: 300; margin-top: 4mm; color: #F2EAFF; letter-spacing: -0.01em; }
+.cover .slogan { font-family: "JetBrains Mono"; font-size: 8.4pt; letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); margin-top: 4mm; }
+.cover .hero { position: absolute; left: 10mm; right: 10mm; top: 96mm; perspective: 1400px; }
+.cover .hero .shot { transform: rotateX(9deg) rotateY(-7deg) rotateZ(1deg); transform-origin: 50% 100%; box-shadow: 0 30px 70px rgba(0,0,0,.75), 0 0 60px rgba(255,63,216,.35), 0 0 0 1px rgba(46,230,255,.35); }
+.cover .bottom { position: absolute; left: 16mm; right: 16mm; bottom: 15mm; }
+.cover .chips { display: flex; flex-wrap: wrap; gap: 2.4mm; margin-bottom: 8mm; }
+.cover .by { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid rgba(255,255,255,.14); padding-top: 5mm; }
+.cover .by .who { font-family: "Sora"; font-size: 12pt; font-weight: 600; }
+.cover .by .who small { display: block; font-family: "JetBrains Mono"; font-size: 7pt; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); font-weight: 400; margin-bottom: 1mm; }
+.cover .by .plat { text-align: right; font-size: 8.4pt; color: var(--muted); line-height: 1.5; }
+
+/* ---------- spaces */
+.spaces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.6mm; margin-top: 7mm; }
+.space { border-radius: 3.4mm; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+.space .thumb { height: 19mm; background-size: cover; background-position: center; position: relative; }
+.space .thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(7,4,15,.85)); }
+.space .thumb span { position: absolute; left: 3.4mm; bottom: 2.4mm; z-index: 1; font-family: "Sora"; font-weight: 600; font-size: 10.5pt; }
+.space div.t { padding: 3mm 3.4mm 3.6mm; font-size: 8.2pt; line-height: 1.45; color: var(--muted); }
+.callout { margin-top: 6mm; border-radius: 3.5mm; padding: 5mm 6mm; background: linear-gradient(100deg, rgba(255,63,216,.16), rgba(139,92,255,.12) 50%, rgba(46,230,255,.14)); border: 1px solid rgba(255,255,255,.14); display: flex; gap: 5mm; align-items: center; }
+.callout .big { font-family: "Sora"; font-size: 24pt; font-weight: 700; white-space: nowrap; }
+.callout p { color: #E6DCFF; font-size: 9.4pt; }
+
+/* ---------- themes */
+.walls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.8mm; margin-top: 5mm; }
+.wall { border-radius: 2.4mm; overflow: hidden; border: 1px solid var(--line); position: relative; }
+.wall img { display: block; width: 100%; height: 22mm; object-fit: cover; }
+.wall span { position: absolute; left: 2.4mm; bottom: 1.6mm; font-size: 7.4pt; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+
+/* ---------- tables */
+table.spec { width: 100%; border-collapse: collapse; font-size: 8.7pt; }
+table.spec td { padding: 2.35mm 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.spec td:first-child { width: 43mm; color: var(--dim); font-family: "JetBrains Mono"; font-size: 7.4pt; letter-spacing: .08em; text-transform: uppercase; padding-top: 2.8mm; }
+table.spec td:last-child { color: #E6DCFF; line-height: 1.45; }
+.kbd { font-family: "JetBrains Mono"; font-size: 7.6pt; padding: .6mm 1.6mm; border-radius: 1.2mm; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #fff; white-space: nowrap; }
+
+/* ---------- steps */
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; margin-top: 7mm; }
+.step { display: flex; gap: 4mm; }
+.step .n { flex: none; width: 10mm; height: 10mm; border-radius: 50%; display: grid; place-items: center; font-family: "Sora"; font-weight: 700; font-size: 11pt; color: #12041A; background: var(--grad); box-shadow: 0 0 14px rgba(255,63,216,.45); }
+.step h3 { font-size: 10.4pt; margin-top: .6mm; }
+.step p { font-size: 8.5pt; margin-top: 1.2mm; }
+
+/* ---------- modes */
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; margin-top: 4mm; }
+.mode { border-radius: 3mm; padding: 4mm; border: 1px solid var(--line); background: var(--card); }
+.mode b { font-family: "JetBrains Mono"; font-size: 8.4pt; letter-spacing: .14em; }
+.mode p { font-size: 8.2pt; margin-top: 1.5mm; }
+
+.stats { position: absolute; left: 16mm; right: 16mm; bottom: 22mm; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; }
+.stats div { border: 1px solid var(--line); border-radius: 3mm; background: var(--card); padding: 4.5mm 3mm; text-align: center; }
+.stats b { display: block; font-family: "Sora"; font-size: 26pt; font-weight: 700; line-height: 1; }
+.stats span { display: block; margin-top: 2mm; font-size: 7.8pt; color: var(--muted); }
+/* ---------- back */
+.back { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0; background: #05020B; }
+.back .bg { position: absolute; inset: 0; background: url("img/wall-neon-synthwave.jpg") center/cover; opacity: .55; }
+.back .bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 55% at 50% 45%, rgba(5,2,11,.35), rgba(5,2,11,.95)); }
+.back img.logo { width: 30mm; filter: drop-shadow(0 0 22px rgba(255,63,216,.55)); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-spaces" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 4v4"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+    <symbol id="i-dock" viewBox="0 0 24 24"><rect x="2" y="15" width="20" height="6" rx="3"/><path d="M7 18h.01M12 18h.01M17 18h.01M12 3v8M8.5 7.5 12 11l3.5-3.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-studio" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-1.3-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+    <symbol id="i-widgets" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M5 20V11a7 7 0 0 1 14 0v9l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2Z"/><path d="M9.5 11h.01M14.5 11h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14 4c3-1.5 6-1 6-1s.5 3-1 6l-7 7-5-5 7-7Z"/><circle cx="15" cy="9" r="1.5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="17" y="6" width="5" height="8" rx="1"/><path d="M6 18h6M9 14v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-7 9M13 21l4-10 4 10M14.5 17h5"/></symbol>
+  </defs>
+</svg>
+
+<!-- =============================== 1 · COVER -->
+<section class="page cover">
+  <div class="bg"></div>
+  <div class="top">
+    <div class="brand"><img src="img/isotype.png" alt="">Castro Labs</div>
+    <div class="brand" style="color:var(--cyan)">Desktop Experience · Windows</div>
+  </div>
+  <div class="title">
+    <h1><span class="grad">KB</span> <span class="dash">-</span> ORBIT</h1>
+    <div class="sub">Personaliza tu escritorio con estilo</div>
+    <div class="slogan">Tu universo. Tu espacio de trabajo.</div>
+  </div>
+  <div class="hero"><div class="shot"><img src="img/showcase-neon-pulse.jpg" alt=""></div></div>
+  <div class="bottom">
+    <div class="chips">
+      <span class="chip"><i></i>Escritorios por actividad</span>
+      <span class="chip c"><i></i>Fondos animados</span>
+      <span class="chip"><i></i>11 temas neón y premium</span>
+      <span class="chip c"><i></i>ORBIT Music integrado</span>
+      <span class="chip"><i></i>100 % local · sin telemetría</span>
+    </div>
+    <div class="by">
+      <div class="who"><small>Desarrollado por</small>By Castro Labs</div>
+      <div class="plat">Windows 10 · Windows 11 (64 bits)<br>Español · English</div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== 2 · WHAT IT IS -->
+<section class="page">
+  <div class="eyebrow">Qué es KB - ORBIT</div>
+  <h2>Un escritorio distinto<br><span class="grad">para cada momento del día.</span></h2>
+  <p class="lead">KB - ORBIT es una capa de personalización que se instala sobre el escritorio de Windows y lo transforma en un espacio de trabajo moderno, ordenado y espectacular. Sin reemplazar nada de Windows: lo complementa. Organiza tus aplicaciones, carpetas y archivos en <b style="color:#fff">paneles</b>, agrúpalos en <b style="color:#fff">espacios</b> y cambia de escritorio completo con un clic, según lo que estés haciendo.</p>
+
+  <div class="spaces">
+    <div class="space"><div class="thumb" style="background-image:url(img/wall-neon-pulse.jpg)"><span>Inicio</span></div><div class="t">Lo de todos los días a mano: documentos, descargas, accesos rápidos y tus apps favoritas.</div></div>
+    <div class="space"><div class="thumb" style="background-image:url(img/wall-neon-cyber-grid.jpg)"><span>Trabajo</span></div><div class="t">Proyectos, clientes y herramientas de oficina, sin distracciones a la vista.</div></div>
+    <div class="space"><div class="thumb" style="background-image:url(img/wall-neon-synthwave.jpg)"><span>Estudio</span></div><div class="t">Tu DAW, plugins y bibliotecas de sonido. Studio Silence apaga los sonidos de la interfaz mientras grabas.</div></div>
+    <div class="space"><div class="thumb" style="background-image:url(img/wall-neon-aurora.jpg)"><span>Multimedia</span></div><div class="t">Música, video y fotos, con ORBIT Music a un clic y un fondo animado a tu gusto.</div></div>
+    <div class="space"><div class="thumb" style="background-image:url(img/wall-neon-circuit.jpg)"><span>Desarrollo</span></div><div class="t">Editores, terminales y repositorios agrupados por proyecto.</div></div>
+    <div class="space"><div class="thumb" style="background-image:url(img/wall-neon-nebula.jpg)"><span>Juegos</span></div><div class="t">Tus lanzadores y juegos en un solo lugar. ORBIT se aparta solo en pantalla completa.</div></div>
+  </div>
+
+  <div class="callout">
+    <div class="big grad"><span style="font-family:Inter;font-weight:600">∞</span> espacios</div>
+    <p>Crea todos los escritorios que necesites. Cada uno con <b style="color:#fff">sus propios paneles, su tema, su fondo de pantalla —estático o animado— y su orden</b>. Pasa de uno a otro con las pestañas superiores o con <span class="kbd">Ctrl</span> <span class="kbd">Alt</span> <span class="kbd">←</span> <span class="kbd">→</span>.</p>
+  </div>
+
+  <div class="shot" style="margin-top:6mm"><img src="img/tabs-bar.jpg" alt=""></div>
+  <p style="margin-top:2.5mm;font-size:7.8pt;color:var(--dim)">Barra de espacios real de KB - ORBIT: cada pestaña es un escritorio completo y se despliega para mostrar sus paneles.</p>
+  <div class="footer"><span><b>KB - ORBIT</b> · By Castro Labs</span><span>02</span></div>
+</section>
+
+<!-- =============================== 3 · FEATURES -->
+<section class="page">
+  <div class="eyebrow">Características</div>
+  <h2>Todo lo que tu escritorio<br><span class="grad">siempre debió tener.</span></h2>
+  <div class="grid3 feat" style="margin-top:5mm;gap:3mm">
+    <div class="card"><div class="icon"><svg><use href="#i-spaces"/></svg></div><h3>ORBIT Spaces</h3><p>Escritorios completos por actividad, con pestañas desplegables y cambio instantáneo.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-panel"/></svg></div><h3>Paneles inteligentes</h3><p>Arrastra, agrupa, ordena y colapsa con animación. Cada panel con su color, buscador interno y fondo propio.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-video"/></svg></div><h3>Fondos animados</h3><p>Imágenes o videos en bucle como fondo de cada espacio y de cada panel. Se pausan solos cuando no se ven.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-search"/></svg></div><h3>ORBIT Command</h3><p>Un buscador universal: apps, carpetas, documentos, ajustes y acciones, con tolerancia a errores de tipeo.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-dock"/></svg></div><h3>Dock</h3><p>Tus aplicaciones clave siempre a mano, en el borde que prefieras y con ocultación automática.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-music"/></svg></div><h3>ORBIT Music</h3><p>Reproductor integrado con lista, ecualizador de 10 bandas, visualizador y modo mini.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-studio"/></svg></div><h3>ORBIT Studio</h3><p>16 secciones de ajustes con vista previa en vivo, deshacer/rehacer y restablecer por sección.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-widgets"/></svg></div><h3>Widgets</h3><p>Reloj, calendario, notas, monitor del sistema, batería y recientes en una barra lateral.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-ghost"/></svg></div><h3>Modo Fantasma</h3><p>Oculta ORBIT al instante para presentar o compartir pantalla, y vuelve con un clic.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-rocket"/></svg></div><h3>ORBIT Launch</h3><p>Abre un grupo de programas de una sola vez: tu jornada lista en segundos.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-clock"/></svg></div><h3>Time Capsule</h3><p>Copias automáticas de tu configuración. Vuelve a cualquier estado anterior cuando quieras.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-sound"/></svg></div><h3>Diseño sonoro</h3><p>75 sonidos originales en 5 colecciones, con volumen por evento. Y silencio total cuando lo pidas.</p></div>
+  </div>
+  <div class="grid2 feat" style="margin-top:3mm;gap:3mm">
+    <div class="card" style="display:flex;gap:4mm;align-items:flex-start"><div class="icon" style="flex:none"><svg><use href="#i-focus"/></svg></div><div><h3>Smart Organize y Magnetic Layout</h3><p>Importa los íconos de tu escritorio actual y los reparte en paneles por tipo. Los paneles se alinean solos con guías magnéticas.</p></div></div>
+    <div class="card" style="display:flex;gap:4mm;align-items:flex-start"><div class="icon" style="flex:none"><svg><use href="#i-monitor"/></svg></div><div><h3>Multimonitor y navegador</h3><p>Un escritorio ORBIT por pantalla y un botón para abrir tu navegador, incluso en ventana privada.</p></div></div>
+  </div>
+  <div class="footer"><span><b>KB - ORBIT</b> · By Castro Labs</span><span>03</span></div>
+</section>
+
+<!-- =============================== 4 · DESIGN -->
+<section class="page">
+  <div class="eyebrow">Diseño</div>
+  <h2>Neón, profundidad y movimiento.<br><span class="grad">Totalmente a tu medida.</span></h2>
+  <p class="lead">Once temas diseñados a mano —de los neón Neon Pulse, Synthwave, Cyber Grid, Aurora y Nebula a los sobrios Titanium, Carbon o Arctic— con bordes iluminados, degradados, sombras y animaciones suaves. Cambia el acento, la transparencia, el relieve, el tamaño de los íconos y la tipografía; cada espacio puede tener su propio tema.</p>
+  <div class="walls">
+    <div class="wall"><img src="img/wall-neon-pulse.jpg"><span>Neon Pulse</span></div>
+    <div class="wall"><img src="img/wall-neon-synthwave.jpg"><span>Synthwave</span></div>
+    <div class="wall"><img src="img/wall-neon-cyber-grid.jpg"><span>Cyber Grid</span></div>
+    <div class="wall"><img src="img/wall-neon-aurora.jpg"><span>Aurora</span></div>
+    <div class="wall"><img src="img/wall-neon-nebula.jpg"><span>Nebula</span></div>
+    <div class="wall"><img src="img/wall-neon-circuit.jpg"><span>Circuit</span></div>
+    <div class="wall"><img src="img/wall-neon-hex.jpg"><span>Hex</span></div>
+    <div class="wall"><img src="img/wall-deep-space.jpg"><span>Deep Space</span></div>
+  </div>
+  <div class="grid2" style="margin-top:6mm;grid-template-columns:1.25fr 1fr;align-items:start">
+    <div class="shot"><img src="img/studio-appearance.jpg" alt=""></div>
+    <div>
+      <h3 style="font-size:13pt">Fondos intercambiables <span class="grad">y animados</span></h3>
+      <ul class="ticks" style="margin-top:3mm">
+        <li><b>13 fondos originales</b> en alta resolución (4K), incluidos.</li>
+        <li><b>Selector desplegable</b> con miniaturas y flechas para cambiar al vuelo.</li>
+        <li><b>Tus propias imágenes</b> o <b>videos en bucle</b> (MP4) por espacio.</li>
+        <li><b>Fondo personal por panel</b>, con nivel de oscurecido para leer bien.</li>
+        <li>El video <b>se pausa solo</b> en pantalla completa, al minimizar y en modo ECO.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span><b>KB - ORBIT</b> · By Castro Labs</span><span>04</span></div>
+</section>
+
+<!-- =============================== 5 · SHOWCASE -->
+<section class="page">
+  <div class="eyebrow">En acción</div>
+  <h2>Tu escritorio, <span class="grad">elevado a otro nivel.</span></h2>
+  <p class="lead">Paneles con fondos propios, colores por sección, barra de espacios iluminada y efectos de profundidad al pasar el mouse. Las imágenes de esta página son capturas generadas por el propio programa.</p>
+  <div class="shot" style="margin-top:7mm"><img src="img/showcase-cyber-grid.jpg" alt=""></div>
+  <div class="grid2" style="margin-top:5mm">
+    <div class="shot"><img src="img/showcase-synthwave-crop.jpg" alt=""></div>
+    <div class="shot"><img src="img/command.jpg" alt=""></div>
+  </div>
+  <div class="grid2" style="margin-top:3mm">
+    <p style="font-size:8pt">Tema Synthwave con paneles de fondo personal (Estudio, Multimedia, Proyectos).</p>
+    <p style="font-size:8pt">ORBIT Command: escribe y lanza lo que necesites en milisegundos.</p>
+  </div>
+  <div class="footer"><span><b>KB - ORBIT</b> · By Castro Labs</span><span>05</span></div>
+</section>
+
+<!-- =============================== 6 · MUSIC -->
+<section class="page">
+  <div class="eyebrow">ORBIT Music</div>
+  <h2>Tu música, integrada.<br><span class="grad">Minimalista y completa.</span></h2>
+  <p class="lead">Un reproductor clásico reinventado con estética neón: todo lo esencial de los grandes reproductores de escritorio, sin ventanas recargadas. Se minimiza a la bandeja y la música sigue sonando.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:7mm">
+    <div class="shot"><img src="img/music-full.jpg" alt=""></div>
+    <div class="shot"><img src="img/music-eq.jpg" alt=""></div>
+  </div>
+  <div class="shot" style="margin-top:5mm;width:62%"><img src="img/music-mini.jpg" alt=""></div>
+  <div class="grid2" style="margin-top:6mm">
+    <ul class="ticks">
+      <li><b>Lista de reproducción</b>: archivos, carpetas completas o arrastrar y soltar.</li>
+      <li><b>Listas M3U</b>: abre y guarda tus playlists.</li>
+      <li><b>Aleatorio y repetir</b>: desactivado, toda la lista o una pista.</li>
+      <li><b>Teclas multimedia</b> del teclado.</li>
+    </ul>
+    <ul class="ticks">
+      <li><b>Ecualizador de 10 bandas</b> con preamplificador y 8 preajustes.</li>
+      <li><b>Visualizador de espectro</b> en neón con picos.</li>
+      <li><b>Modo mini</b> de una línea y <b>siempre visible</b>.</li>
+      <li>MP3 · AAC/M4A · WMA · WAV · FLAC.</li>
+    </ul>
+  </div>
+  <div class="footer"><span><b>KB - ORBIT</b> · By Castro Labs</span><span>06</span></div>
+</section>
+
+<!-- =============================== 7 · BENEFITS -->
+<section class="page">
+  <div class="eyebrow">Ventajas y beneficios</div>
+  <h2>Más orden, más foco.<br><span class="grad">Más estilo.</span></h2>
+  <div class="grid2" style="margin-top:8mm">
+    <div class="card"><div class="icon"><svg><use href="#i-focus"/></svg></div><h3>Concéntrate en lo que haces</h3><p>Cada actividad tiene su escritorio. Al cambiar de tarea, cambias de entorno: sin íconos ajenos, sin distracciones.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-bolt"/></svg></div><h3>Menos clics, más tiempo</h3><p>ORBIT Command, el dock, los grupos de inicio y los atajos de teclado ponen todo a dos teclas de distancia.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-lock"/></svg></div><h3>Privacidad total</h3><p>Todo se guarda en tu equipo. Sin cuentas, sin nube obligatoria y sin telemetría.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-shield"/></svg></div><h3>Seguro por diseño</h3><p>No modifica Windows ni el Explorador; usa solo APIs documentadas. Al cerrarlo, tu escritorio original queda intacto.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-palette"/></svg></div><h3>Expresa tu estilo</h3><p>Temas, fondos animados, colores por panel, sonidos y movimiento: un escritorio que se siente tuyo.</p></div>
+    <div class="card"><div class="icon"><svg><use href="#i-clock"/></svg></div><h3>Siempre recuperable</h3><p>Time Capsule guarda versiones de tu configuración y el modo seguro te rescata si algo falla.</p></div>
+  </div>
+  <h3 style="margin-top:8mm;font-size:13pt">Rendimiento a tu medida</h3>
+  <div class="modes">
+    <div class="mode"><b style="color:var(--lime)">ECO</b><p>Sin efectos costosos ni animaciones; videos en pausa. Ideal para portátiles y equipos modestos.</p></div>
+    <div class="mode"><b style="color:var(--cyan)">BALANCED</b><p>El equilibrio recomendado entre fluidez, efectos y consumo.</p></div>
+    <div class="mode"><b style="color:var(--magenta)">PREMIUM</b><p>Todos los efectos: vidrio, brillos, sombras y animaciones completas.</p></div>
+  </div>
+  <p style="margin-top:4mm;font-size:8.4pt">Con la adaptación automática activada, ORBIT reduce sus efectos si el equipo va justo, y se aparta solo mientras juegas o ves un video a pantalla completa.</p>
+  <div class="footer"><span><b>KB - ORBIT</b> · By Castro Labs</span><span>07</span></div>
+</section>
+
+<!-- =============================== 8 · QUICK START -->
+<section class="page">
+  <div class="eyebrow">Guía rápida</div>
+  <h2>Listo en <span class="grad">cinco minutos.</span></h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div><h3>Instala</h3><p>Ejecuta el instalador. No requiere permisos de administrador y se instala solo para tu usuario.</p></div></div>
+    <div class="step"><div class="n">2</div><div><h3>Asistente de bienvenida</h3><p>Elige idioma, tema, nivel de rendimiento y posición de las pestañas. Puedes importar los íconos de tu escritorio.</p></div></div>
+    <div class="step"><div class="n">3</div><div><h3>Crea tus espacios</h3><p>Pulsa <b style="color:#fff">+</b> en la barra superior: Inicio, Trabajo, Estudio, Multimedia… Clic derecho en una pestaña para renombrarla, cambiar su tema o su fondo.</p></div></div>
+    <div class="step"><div class="n">4</div><div><h3>Agrega paneles</h3><p>Botón <b style="color:#fff">+</b> de la derecha o clic derecho en el escritorio. Arrastra archivos o carpetas dentro, o usa la lupa del panel para buscarlos por nombre.</p></div></div>
+    <div class="step"><div class="n">5</div><div><h3>Cambia el fondo</h3><p>Botón de paleta: elige un fondo, una imagen propia o un <b style="color:#fff">video animado</b>. En cada panel: <b style="color:#fff">··· → Fondo del panel</b>.</p></div></div>
+    <div class="step"><div class="n">6</div><div><h3>Personaliza en Studio</h3><p>Engranaje de la barra o <span class="kbd">Ctrl</span> <span class="kbd">Alt</span> <span class="kbd">O</span>: temas, dock, sonidos, widgets, atajos y rendimiento.</p></div></div>
+    <div class="step"><div class="n">7</div><div><h3>Pon música</h3><p>Botón de nota musical: agrega tu carpeta de música y elige un preajuste del ecualizador.</p></div></div>
+    <div class="step"><div class="n">8</div><div><h3>Minimiza o apaga</h3><p>Botón <b style="color:#fff">—</b> para enviar ORBIT a la bandeja; botón rojo de encendido para cerrarlo o reiniciarlo.</p></div></div>
+  </div>
+  <div class="grid2" style="margin-top:8mm;grid-template-columns:1.2fr 1fr;align-items:start">
+    <div class="shot"><img src="img/welcome.jpg" alt=""></div>
+    <div class="card">
+      <h3>Atajos de teclado</h3>
+      <table class="spec" style="margin-top:2mm">
+        <tr><td>Buscar</td><td><span class="kbd">Ctrl</span> <span class="kbd">Alt</span> <span class="kbd">Espacio</span></td></tr>
+        <tr><td>Studio</td><td><span class="kbd">Ctrl</span> <span class="kbd">Alt</span> <span class="kbd">O</span></td></tr>
+        <tr><td>Widgets</td><td><span class="kbd">Ctrl</span> <span class="kbd">Alt</span> <span class="kbd">W</span></td></tr>
+        <tr><td>Modo Fantasma</td><td><span class="kbd">Ctrl</span> <span class="kbd">Alt</span> <span class="kbd">G</span></td></tr>
+        <tr><td>Cambiar espacio</td><td><span class="kbd">Ctrl</span> <span class="kbd">Alt</span> <span class="kbd">←</span> <span class="kbd">→</span></td></tr>
+        <tr><td>Salida de emergencia</td><td><span class="kbd">Ctrl</span> <span class="kbd">Alt</span> <span class="kbd">Shift</span> <span class="kbd">F12</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span><b>KB - ORBIT</b> · By Castro Labs</span><span>08</span></div>
+</section>
+
+<!-- =============================== 9 · SPECS -->
+<section class="page">
+  <div class="eyebrow">Características técnicas</div>
+  <h2>Ingeniería <span class="grad">nativa para Windows.</span></h2>
+  <p class="lead">Construido con tecnologías nativas de Windows —sin motores de juego ni navegadores embebidos— para ser ligero, estable y respetuoso con tu sistema.</p>
+  <table class="spec" style="margin-top:7mm">
+    <tr><td>Sistema operativo</td><td>Windows 10 y Windows 11, 64 bits (x64)</td></tr>
+    <tr><td>Tecnología</td><td>Aplicación nativa .NET 10 + WPF, con aceleración por GPU. Runtime incluido: no requiere instalar nada adicional.</td></tr>
+    <tr><td>Instalación</td><td>Instalador por usuario, sin permisos de administrador (≈ 59 MB). También disponible como versión portable (ZIP). Desinstalación limpia.</td></tr>
+    <tr><td>Idiomas</td><td>Español e inglés, intercambiables en caliente</td></tr>
+    <tr><td>Integración</td><td>Capa propia sobre el escritorio; no inyecta código en el Explorador ni modifica archivos del sistema. Solo APIs documentadas de Windows.</td></tr>
+    <tr><td>Pantallas</td><td>Multimonitor y alta densidad de píxeles (DPI por monitor)</td></tr>
+    <tr><td>Audio · ORBIT Music</td><td>MP3, AAC/M4A, WMA, WAV, FLAC · listas M3U/M3U8 · ecualizador de 10 bandas</td></tr>
+    <tr><td>Fondos</td><td>Imágenes JPG, PNG, BMP, GIF, TIFF · videos MP4 (H.264) recomendado; WMV, AVI, MOV y WebM según los códecs de Windows</td></tr>
+    <tr><td>Rendimiento</td><td>Modos ECO / BALANCED / PREMIUM con adaptación automática; pausa de efectos en pantalla completa</td></tr>
+    <tr><td>Privacidad</td><td>Datos 100 % locales, sin telemetría, sin cuenta. Exportación de diagnóstico solo a pedido del usuario.</td></tr>
+    <tr><td>Recuperación</td><td>Guardado atómico con respaldo, Time Capsule, modo seguro y salida de emergencia</td></tr>
+    <tr><td>Accesibilidad</td><td>Escala de texto, movimiento reducido, navegación por teclado y nombres para lectores de pantalla</td></tr>
+    <tr><td>Contenido</td><td>11 temas · 13 fondos 4K · 75 sonidos originales · 16 secciones de ajustes</td></tr>
+  </table>
+  <div class="stats">
+    <div><b class="grad">11</b><span>temas</span></div>
+    <div><b class="grad">13</b><span>fondos 4K</span></div>
+    <div><b class="grad">75</b><span>sonidos originales</span></div>
+    <div><b class="grad">16</b><span>secciones de ajustes</span></div>
+    <div><b class="grad">0</b><span>telemetría</span></div>
+  </div>
+  <div class="footer"><span><b>KB - ORBIT</b> · By Castro Labs</span><span>09</span></div>
+</section>
+
+<!-- =============================== 10 · BACK -->
+<section class="page back">
+  <div class="bg"></div>
+  <img class="logo" src="img/isotype.png" alt="">
+  <h1 style="font-size:46pt;font-weight:800;letter-spacing:-0.04em;margin-top:8mm"><span class="grad">KB</span> <span style="color:rgba(255,255,255,.55);font-weight:300">-</span> ORBIT</h1>
+  <div style="font-family:Sora;font-size:15pt;font-weight:300;margin-top:3mm">Personaliza tu escritorio con estilo</div>
+  <div class="eyebrow" style="margin-top:7mm;justify-content:center">Tu universo. Tu espacio de trabajo.</div>
+  <div style="position:absolute;bottom:16mm;left:0;right:0;text-align:center">
+    <div style="font-family:Sora;font-size:12pt;font-weight:600">By Castro Labs</div>
+    <div style="font-family:'JetBrains Mono';font-size:7pt;letter-spacing:.2em;color:var(--dim);margin-top:2mm;text-transform:uppercase">Windows 10 · 11 · x64 · Español / English</div>
+  </div>
+</section>
+</body>
+</html>
