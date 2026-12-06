@@ -130,6 +130,15 @@ public sealed class ThemeManager
             _target["Orbit.Brush.Selected"] = Frozen(Gradient(0, (WithAlpha(accent, 0.30), 0), (WithAlpha(accent2, 0.16), 1)));
             _target["Orbit.Brush.TabStrip"] = Frozen(Gradient(0, (WithAlpha(C("Background"), 0.62), 0), (WithAlpha(Blend(C("Background"), accent, 0.10), 0.62), 1)));
         }
+        // Per-panel colour washes (header tint + underline) so panels are not all the same tone.
+        var hues = new[] { accent, accent2, Blend(accent, accent2, 0.5) };
+        for (var i = 0; i < hues.Length; i++)
+        {
+            _target["Orbit.Brush.PanelWash" + i] = minimal
+                ? Brushes.Transparent
+                : Frozen(Gradient(0, (WithAlpha(hues[i], light ? 0.16 : 0.26 + 0.10 * neon), 0), (WithAlpha(hues[i], 0), 0.85)));
+            _target["Orbit.Brush.PanelLine" + i] = Frozen(Gradient(0, (WithAlpha(hues[i], 0.9), 0), (WithAlpha(hues[i], 0.05), 1)));
+        }
         _target["Orbit.Effect.NeonGlow"] = fx.UseGloss && !minimal
             ? Frozen(new DropShadowEffect { BlurRadius = 18 + 10 * neon, ShadowDepth = 0, Opacity = 0.55 + 0.35 * neon, Color = accent, RenderingBias = RenderingBias.Performance })
             : null!;

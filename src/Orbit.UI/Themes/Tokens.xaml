@@ -26,7 +26,7 @@
   <SolidColorBrush x:Key="Orbit.Brush.SurfaceMaterial" Color="#DB202832"/>
   <SolidColorBrush x:Key="Orbit.Brush.SurfaceRaisedMaterial" Color="#2A3440"/>
   <SolidColorBrush x:Key="Orbit.Brush.SurfaceSheen" Color="Transparent"/>
-  <SolidColorBrush x:Key="Orbit.Brush.RimLight" Color="#3A4654"/>
+  <SolidColorBrush x:Key="Orbit.Brush.NeonRim" Color="#3A4654"/>
   <SolidColorBrush x:Key="Orbit.Brush.ShadowPlate" Color="#B0141B23"/>
   <SolidColorBrush x:Key="Orbit.Brush.DockMaterial" Color="#E6202832"/>
   <SolidColorBrush x:Key="Orbit.Brush.TabStrip" Color="#80141B23"/>

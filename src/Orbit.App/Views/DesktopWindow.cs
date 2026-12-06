@@ -435,7 +435,16 @@ public sealed class DesktopWindow : Window, IDesktopSurface
                 var label = new TextBlock { Text = s.Name, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
                 content.Children.Add(label);
             }
+            var chevron = new Border { Background = Brushes.Transparent, Padding = new Thickness(6, 2, 0, 2), Margin = new Thickness(4, 0, -6, 0), Cursor = Cursors.Hand, ToolTip = Loc.T("space.dropdown") };
+            var chevronGlyph = UiFactory.Glyph(Glyphs.Chevron, 9, "Orbit.Brush.TextSecondary");
+            chevronGlyph.RenderTransformOrigin = new Point(0.5, 0.5);
+            chevronGlyph.RenderTransform = new RotateTransform(0);
+            chevron.Child = chevronGlyph;
+            chevron.MouseEnter += (_, _) => chevronGlyph.SetResourceReference(TextBlock.ForegroundProperty, "Orbit.Brush.Accent");
+            chevron.MouseLeave += (_, _) => chevronGlyph.SetResourceReference(TextBlock.ForegroundProperty, "Orbit.Brush.TextSecondary");
+            content.Children.Add(chevron);
             var tab = new RadioButton { Content = content, GroupName = "spaces", IsChecked = s.Id == _host.Config.ActiveSpaceId, Margin = new Thickness(2, 0, 2, 0) };
+            chevron.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = true; SpaceDropdown(space, tab, chevronGlyph); };
             tab.Style = UiFactory.S("Orbit.Tab");
             if (vertical)
             {
@@ -511,7 +520,20 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         grid.Children.Insert(1, sep);
         grid.Children.Add(scroll);
 
-        var bar = UiFactory.Card(grid, new Thickness(0));
+        // Neon edge: a thin lit gradient along the bar's inner edge.
+        var barGrid = new Grid();
+        barGrid.Children.Add(grid);
+        var edge = vertical
+            ? new Border { Width = 2, HorizontalAlignment = placement == TabPlacement.Left ? HorizontalAlignment.Right : HorizontalAlignment.Left, Margin = new Thickness(0, 24, 0, 24), IsHitTestVisible = false }
+            : new Border { Height = 2, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(28, 0, 28, 0), IsHitTestVisible = false };
+        edge.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.NeonGradient");
+        edge.SetResourceReference(EffectProperty, "Orbit.Effect.NeonGlow");
+        edge.CornerRadius = new CornerRadius(1);
+        edge.Opacity = 0.9;
+        barGrid.Children.Add(edge);
+        brandText.SetResourceReference(TextBlock.ForegroundProperty, "Orbit.Brush.NeonGradient");
+        brandText.FontWeight = FontWeights.SemiBold;
+        var bar = UiFactory.Card(barGrid, new Thickness(0));
         bar.SetResourceReference(ContentControl.ForegroundProperty, "Orbit.Brush.TextPrimary");
         if (vertical)
         {
@@ -536,6 +558,78 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         _barHost.HorizontalAlignment = bar.HorizontalAlignment;
         _barHost.VerticalAlignment = bar.VerticalAlignment;
         _barHost.Visibility = _host.Ghost && _host.Config.Ghost.HideTabs ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private Popup? _spaceDrop;
+
+    /// <summary>Drop-down under a space tab: its panels (with item counts), plus quick actions for that space.</summary>
+    private void SpaceDropdown(OrbitSpace space, FrameworkElement anchor, TextBlock chevron)
+    {
+        if (_spaceDrop is { IsOpen: true }) { _spaceDrop.IsOpen = false; return; }
+        var vertical = _host.Config.Appearance.TabPlacement != TabPlacement.Top;
+        var popup = new Popup { PlacementTarget = anchor, Placement = vertical ? PlacementMode.Right : PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, VerticalOffset = vertical ? 0 : 6, HorizontalOffset = vertical ? 8 : -8 };
+        var list = new StackPanel { Width = 300 };
+        var head = new DockPanel { Margin = new Thickness(4, 0, 4, 8) };
+        var g = UiFactory.Glyph(space.Glyph, 15, "Orbit.Brush.Accent");
+        g.Margin = new Thickness(0, 0, 10, 0);
+        head.Children.Add(g);
+        head.Children.Add(UiFactory.Text(space.Name, "Orbit.Text.Subtitle"));
+        list.Children.Add(head);
+        var line = new Border { Height = 1.5, Margin = new Thickness(4, 0, 4, 6) };
+        line.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.PanelLine0");
+        list.Children.Add(line);
+
+        if (space.Panels.Count == 0)
+        {
+            var none = UiFactory.Text(Loc.T("space.dropdownEmpty"), "Orbit.Text.Caption");
+            none.Margin = new Thickness(6, 4, 6, 8);
+            list.Children.Add(none);
+        }
+        var i = 0;
+        foreach (var p in space.Panels)
+        {
+            var panel = p;
+            var row = new Button { Style = UiFactory.S("Orbit.Button.Ghost"), HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 1, 0, 1) };
+            var rc = new DockPanel();
+            var count = UiFactory.Text(panel.Items.Count.ToString(System.Globalization.CultureInfo.CurrentCulture), "Orbit.Text.Caption");
+            var pill = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(7, 1, 7, 1), Child = count, VerticalAlignment = VerticalAlignment.Center };
+            pill.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.AccentSoft");
+            DockPanel.SetDock(pill, Dock.Right);
+            rc.Children.Add(pill);
+            var dot = new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            dot.SetResourceReference(Border.BackgroundProperty, (i % 3) switch { 0 => "Orbit.Brush.Accent", 1 => "Orbit.Brush.Accent2", _ => "Orbit.Brush.Highlight" });
+            rc.Children.Add(dot);
+            rc.Children.Add(new TextBlock { Text = panel.Title, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            row.Content = rc;
+            row.Click += (_, _) =>
+            {
+                popup.IsOpen = false;
+                _host.SwitchSpace(space);
+                if (panel.Collapsed) { panel.Collapsed = false; RebuildPanels(); }
+                var view = _panelViews.FirstOrDefault(v => v.Model.Id == panel.Id);
+                if (view is not null) Motion.Settle(view, 0.95, 280);
+            };
+            list.Children.Add(row);
+            Motion.SlideIn(row, 0, -8, 170 + i * 35);
+            i++;
+        }
+        var actions = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var open = UiFactory.Button(Loc.T("space.dropdownOpen"), () => { popup.IsOpen = false; _host.SwitchSpace(space); }, "Orbit.Button.Accent", Glyphs.Forward);
+        actions.Children.Add(open);
+        var add = UiFactory.Button(Loc.T("bar.newPanel"), () => { popup.IsOpen = false; _host.SwitchSpace(space); Dispatcher.BeginInvoke(() => NewPanel()); }, "Orbit.Button.Ghost", Glyphs.Add);
+        add.Margin = new Thickness(6, 0, 0, 0);
+        actions.Children.Add(add);
+        list.Children.Add(actions);
+
+        var card = UiFactory.Card(list, new Thickness(12, 12, 12, 12));
+        card.Margin = new Thickness(12);
+        popup.Child = card;
+        popup.Closed += (_, _) => Motion.Animate(chevron.RenderTransform, RotateTransform.AngleProperty, null, 0, 160, Motion.Damped);
+        Motion.Animate(chevron.RenderTransform, RotateTransform.AngleProperty, null, 180, 200, Motion.Damped);
+        _spaceDrop = popup;
+        _host.Sound.Play(SoundEvents.TabOpen);
+        popup.IsOpen = true;
+        WallpaperFlyout.DropIn(card);
     }
 
     private ContextMenu SpaceMenu(OrbitSpace s)

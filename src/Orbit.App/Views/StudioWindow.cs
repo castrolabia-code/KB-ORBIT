@@ -144,11 +144,7 @@ public sealed partial class StudioWindow : Window
     {
         _section = id;
         var panel = new StackPanel { Margin = new Thickness(0, 0, 0, 24), MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
-        var title = UiFactory.Text(Loc.T("studio.nav." + id), "Orbit.Text.Display");
-        panel.Children.Add(title);
-        var sub = UiFactory.Text(Loc.T("studio.desc." + id), "Orbit.Text.Secondary");
-        sub.Margin = new Thickness(0, 6, 0, 20);
-        panel.Children.Add(sub);
+        panel.Children.Add(Hero(id));
         switch (id)
         {
             case "appearance": BuildAppearance(panel); break;
@@ -172,6 +168,47 @@ public sealed partial class StudioWindow : Window
         _scroll.ScrollToTop();
         Motion.SlideIn(panel, 0, 8, 200);
         UpdateUndoButtons();
+    }
+
+    /// <summary>Coloured section banner: theme gradient (mirrored on alternate sections), a lit glyph and a watermark.</summary>
+    private static FrameworkElement Hero(string id)
+    {
+        var index = Array.FindIndex(Sections, x => x.Id == id);
+        var glyph = index >= 0 ? Sections[index].Glyph : Glyphs.Settings;
+        var g = new Grid { Margin = new Thickness(0, 0, 0, 22), MinHeight = 118, ClipToBounds = true };
+        var bg = new Border();
+        bg.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.HeroGradient");
+        bg.SetResourceReference(Border.CornerRadiusProperty, "Orbit.Radius.Large");
+        if (index % 2 == 1) { bg.RenderTransformOrigin = new Point(0.5, 0.5); bg.RenderTransform = new ScaleTransform(-1, 1); }
+        g.Children.Add(bg);
+        var watermark = UiFactory.Glyph(glyph, 150, "Orbit.Brush.Accent2");
+        watermark.Opacity = 0.13;
+        watermark.HorizontalAlignment = HorizontalAlignment.Right;
+        watermark.VerticalAlignment = VerticalAlignment.Center;
+        watermark.Margin = new Thickness(0, -20, -18, -40);
+        g.Children.Add(watermark);
+        var rim = new Border { BorderThickness = new Thickness(1), IsHitTestVisible = false };
+        rim.SetResourceReference(Border.BorderBrushProperty, "Orbit.Brush.NeonRim");
+        rim.SetResourceReference(Border.CornerRadiusProperty, "Orbit.Radius.Large");
+        g.Children.Add(rim);
+
+        var row = new DockPanel { Margin = new Thickness(24, 20, 24, 20) };
+        var badge = new Border { Width = 58, Height = 58, CornerRadius = new CornerRadius(16), Margin = new Thickness(0, 0, 18, 0), VerticalAlignment = VerticalAlignment.Center };
+        badge.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.NeonGradient");
+        badge.SetResourceReference(EffectProperty, "Orbit.Effect.NeonGlow");
+        badge.Child = UiFactory.Glyph(glyph, 26, "Orbit.Brush.AccentText");
+        DockPanel.SetDock(badge, Dock.Left);
+        row.Children.Add(badge);
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(UiFactory.Text(Loc.T("studio.nav." + id), "Orbit.Text.Display"));
+        var sub = UiFactory.Text(Loc.T("studio.desc." + id), "Orbit.Text.Secondary");
+        sub.Margin = new Thickness(0, 4, 0, 0);
+        sub.TextWrapping = TextWrapping.Wrap;
+        text.Children.Add(sub);
+        row.Children.Add(text);
+        g.Children.Add(row);
+        Motion.Settle(badge, 0.6, 360);
+        return g;
     }
 
     // ================================================================== change tracking

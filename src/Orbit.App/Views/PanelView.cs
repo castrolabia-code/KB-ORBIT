@@ -43,6 +43,8 @@ public sealed class PanelView : Grid
     private readonly TextBlock _count;
     private readonly TextBlock _lockGlyph;
     private readonly Button _collapseButton;
+    private readonly Border _rim;
+    private readonly TranslateTransform _lift = new();
     private readonly StackPanel _quick = new() { Margin = new Thickness(10, 8, 10, 2) };
     private TextBox? _quickBox;
     private Point _dragStart;
@@ -77,7 +79,21 @@ public sealed class PanelView : Grid
         sheen.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.SurfaceSheen");
         Children.Add(sheen);
         var rim = new Border { BorderThickness = new Thickness(1), IsHitTestVisible = false };
-        rim.SetResourceReference(Border.BorderBrushProperty, "Orbit.Brush.RimLight");
+        rim.SetResourceReference(Border.BorderBrushProperty, "Orbit.Brush.NeonRim");
+        _rim = rim;
+        var hue = (int)((uint)model.Id.GetHashCode(StringComparison.Ordinal) % 3);
+        var wash = new Border { Height = HeaderHeight + 18, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
+        if (model.Accent is not null)
+        {
+            var c = ThemeManager.ToColor(model.Accent);
+            wash.Background = new LinearGradientBrush(Color.FromArgb(90, c.R, c.G, c.B), Color.FromArgb(0, c.R, c.G, c.B), 0);
+        }
+        else
+        {
+            wash.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.PanelWash" + hue);
+        }
+        wash.SetResourceReference(Border.CornerRadiusProperty, "Orbit.Radius");
+        Children.Add(wash);
         Children.Add(rim);
         if (model.Accent is not null)
         {
@@ -129,8 +145,16 @@ public sealed class PanelView : Grid
         header.MouseRightButtonUp += (_, e) => { OpenMenu(); e.Handled = true; };
         content.Children.Add(header);
 
-        var divider = new Border { Height = 1, Margin = new Thickness(14, 0, 14, 0), Opacity = 0.6 };
-        divider.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.Border");
+        var divider = new Border { Height = 1.5, Margin = new Thickness(14, 0, 14, 0), Opacity = 0.85 };
+        if (model.Accent is not null)
+        {
+            var c = ThemeManager.ToColor(model.Accent);
+            divider.Background = new LinearGradientBrush(c, Color.FromArgb(10, c.R, c.G, c.B), 0);
+        }
+        else
+        {
+            divider.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.PanelLine" + hue);
+        }
         DockPanel.SetDock(divider, Dock.Top);
         content.Children.Add(divider);
 
@@ -160,6 +184,20 @@ public sealed class PanelView : Grid
         RefreshItems();
         RefreshLock();
         SizeChanged += (_, _) => UpdateBackdrop();
+
+        // Depth on hover: the panel rises a few pixels and its neon rim lights up (one-shot, no loop).
+        RenderTransform = _lift;
+        MouseEnter += (_, _) =>
+        {
+            if (_moving || _resizing) return;
+            Motion.Animate(_lift, TranslateTransform.YProperty, null, -3, 180, Motion.Damped);
+            _rim.SetResourceReference(EffectProperty, "Orbit.Effect.NeonGlow");
+        };
+        MouseLeave += (_, _) =>
+        {
+            Motion.Animate(_lift, TranslateTransform.YProperty, null, 0, 220, Motion.Damped);
+            _rim.ClearValue(EffectProperty);
+        };
     }
 
     // ------------------------------------------------------------------ items

@@ -53,7 +53,7 @@ public sealed class ItemTile : Border
         {
             var plate = new Border { BorderThickness = new Thickness(1) };
             plate.SetResourceReference(BackgroundProperty, "Orbit.Brush.SurfaceRaisedMaterial");
-            plate.SetResourceReference(BorderBrushProperty, "Orbit.Brush.RimLight");
+            plate.SetResourceReference(BorderBrushProperty, "Orbit.Brush.NeonRim");
             plate.SetResourceReference(CornerRadiusProperty, "Orbit.Radius.Small");
             plate.Child = UiFactory.Glyph(item.Glyph, iconSize * 0.46, "Orbit.Brush.Accent");
             iconHost.Children.Add(plate);
@@ -101,12 +101,16 @@ public sealed class ItemTile : Border
     {
         SetResourceReference(BackgroundProperty, "Orbit.Brush.Hover");
         _host.Sound.Play(SoundEvents.Hover);
+        Orbit.UI.Motion.Animate(_scale, ScaleTransform.ScaleXProperty, null, 1.06, 140, Orbit.UI.Motion.Damped);
+        Orbit.UI.Motion.Animate(_scale, ScaleTransform.ScaleYProperty, null, 1.06, 140, Orbit.UI.Motion.Damped);
         base.OnMouseEnter(e);
     }
 
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         Background = Brushes.Transparent;
+        Orbit.UI.Motion.Animate(_scale, ScaleTransform.ScaleXProperty, null, 1, 180, Orbit.UI.Motion.Damped);
+        Orbit.UI.Motion.Animate(_scale, ScaleTransform.ScaleYProperty, null, 1, 180, Orbit.UI.Motion.Damped);
         _pressed = false;
         Press(false);
         base.OnMouseLeave(e);

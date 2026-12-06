@@ -102,7 +102,7 @@
     <Setter Property="FontSize" Value="{DynamicResource Orbit.FontSize.Body}"/>
     <Setter Property="Foreground" Value="{DynamicResource Orbit.Brush.TextPrimary}"/>
     <Setter Property="Background" Value="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource Orbit.Brush.RimLight}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Orbit.Brush.NeonRim}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Padding" Value="14,7"/>
     <Setter Property="MinHeight" Value="32"/>
@@ -339,7 +339,7 @@
       <Setter.Value>
         <ControlTemplate TargetType="Thumb">
           <Grid Width="18" Height="18">
-            <Ellipse Fill="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}" Stroke="{DynamicResource Orbit.Brush.RimLight}" StrokeThickness="1"
+            <Ellipse Fill="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}" Stroke="{DynamicResource Orbit.Brush.NeonRim}" StrokeThickness="1"
                      Effect="{DynamicResource Orbit.Effect.ShadowSoft}"/>
             <Ellipse x:Name="Core" Width="8" Height="8" Fill="{DynamicResource Orbit.Brush.Accent}"/>
           </Grid>
@@ -548,7 +548,7 @@
               <Grid Margin="10">
                 <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceSolid}" Effect="{DynamicResource Orbit.Effect.ShadowSoft}"/>
                 <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}"
-                        BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" Padding="5" MinWidth="200">
+                        BorderBrush="{DynamicResource Orbit.Brush.NeonRim}" BorderThickness="1" Padding="5" MinWidth="200">
                   <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="460">
                     <StackPanel IsItemsHost="True"/>
                   </ScrollViewer>
@@ -638,7 +638,7 @@
               <Grid Margin="0,4,10,10" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
                 <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceSolid}" Effect="{DynamicResource Orbit.Effect.ShadowSoft}"/>
                 <Border CornerRadius="{DynamicResource Orbit.Radius}" Background="{DynamicResource Orbit.Brush.SurfaceRaisedMaterial}"
-                        BorderBrush="{DynamicResource Orbit.Brush.RimLight}" BorderThickness="1" Padding="4">
+                        BorderBrush="{DynamicResource Orbit.Brush.NeonRim}" BorderThickness="1" Padding="4">
                   <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
                   </ScrollViewer>

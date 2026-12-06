@@ -51,6 +51,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ContextMenu), System.Windows.Controls.ContextMenu.OpenedEvent,
+            new RoutedEventHandler((sender, _) => { if (sender is FrameworkElement fe) WallpaperFlyout.DropIn(fe); }));
         var args = e.Args;
         var snapshotDir = ArgValue(args, "--snapshot");
         var safeMode = args.Contains("--safe-mode", StringComparer.OrdinalIgnoreCase);

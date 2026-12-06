@@ -3,7 +3,16 @@
 All notable changes to KB - ORBIT. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
 ## [0.1.0-alpha] — unreleased
-### Added
+### Added (redesign after first user test, 2026-12-06)
+- Five neon themes (Neon Pulse — new default —, Synthwave, Cyber Grid, Aurora, Nebula) with a second accent
+  colour, neon rims, gradient accents and glows; seven new procedural futuristic wallpapers (original, generated
+  by `scripts/assets/build_wallpapers_neon.py`).
+- Wallpaper picker drop-down in the spaces bar (thumbnails, previous/next, custom file, theme default) and
+  Command actions to cycle wallpapers.
+- Minimize ORBIT to the notification area (bar button, tray menu, Command action); click the tray icon to restore.
+- Quick add inside every panel: type a name, pick an app/folder/file, it is added to that panel.
+- Drop-down space tabs listing each space's panels; animated context menus and drop-downs; panel hover lift with
+  neon rim glow; per-panel colour washes; coloured Studio section banners.
 - Core library: configuration model with schema version and migrations, atomic saves with backup and
   quarantine of corrupt files, Time Capsule (versioned snapshots, validated import), fuzzy search index,
   magnetic layout engine, launch security policy, safe import (zip-slip guard, size limits, WAV validation),
