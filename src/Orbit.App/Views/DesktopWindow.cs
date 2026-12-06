@@ -266,6 +266,7 @@ public sealed class DesktopWindow : Window, IDesktopSurface
 
     public void RebuildPanels()
     {
+        foreach (var v in _panelViews) v.ReleaseMedia();
         _canvas.Children.Clear();
         _panelViews.Clear();
         var space = SpaceForThisMonitor();
@@ -493,6 +494,21 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         actions.Children.Add(lockBtn);
         actions.Children.Add(UiFactory.IconButton(Glyphs.Ghost, Loc.T("bar.ghost") + "  (" + _host.Config.Hotkeys.Ghost + ")", () => _host.ToggleGhost()));
         actions.Children.Add(UiFactory.IconButton(Glyphs.Widgets, Loc.T("bar.widgets"), () => _widgets?.Toggle()));
+        var browserBtn = UiFactory.IconButton(Glyphs.Globe, Loc.T("bar.browser"), () => BrowserLauncher.Open(false));
+        var browserMenu = new ContextMenu();
+        browserMenu.Items.Add(UiFactory.Menu(Loc.T("browser.newWindow"), () => BrowserLauncher.Open(false), Glyphs.Globe));
+        browserMenu.Items.Add(UiFactory.Menu(Loc.T("browser.private"), () => BrowserLauncher.Open(true), Glyphs.Private));
+        browserMenu.Items.Add(UiFactory.Menu(Loc.T("browser.openUrl"), () =>
+        {
+            var text = OrbitDialog.Prompt(Loc.T("browser.openUrl"), Loc.T("browser.openUrlBody"), "https://");
+            if (text is null) return;
+            var url = BrowserLauncher.NormalizeUrl(text);
+            if (url is null) { _host.ShowToast(Loc.T("browser.badUrl")); return; }
+            BrowserLauncher.OpenUrl(url);
+        }, Glyphs.Link));
+        browserBtn.ContextMenu = browserMenu;
+        actions.Children.Add(browserBtn);
+        actions.Children.Add(UiFactory.IconButton(Glyphs.Music, "ORBIT Music", () => App.Instance.OpenMusic()));
         actions.Children.Add(UiFactory.IconButton(Glyphs.Settings, "ORBIT Studio", () => App.Instance.OpenStudio()));
         Button? wallBtn = null;
         wallBtn = UiFactory.IconButton(Glyphs.Palette, Loc.T("bar.wallpapers"), () => WallpaperFlyout.Show(_host, wallBtn!, s => PickWallpaper(s)));
@@ -891,6 +907,7 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         _host.ConfigReplaced -= Rebuild;
         _host.AppearanceChanged -= OnAppearanceChanged;
         _host.WallpaperChanged -= OnWallpaperChanged;
+        foreach (var v in _panelViews) v.ReleaseMedia();
         _host.GhostChanged -= ApplyGhost;
         _host.Toast -= ShowToast;
         _widgets?.Dispose();

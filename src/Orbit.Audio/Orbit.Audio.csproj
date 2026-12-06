@@ -7,4 +7,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Orbit.Core\Orbit.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- NAudio (MIT): decoding via Windows Media Foundation, waveOut output, BiQuad filters and FFT. -->
+    <PackageReference Include="NAudio.Core" Version="2.2.1" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+  </ItemGroup>
 </Project>

@@ -286,6 +286,30 @@ public partial class App : Application
         _studio.Activate();
     }
 
+    private MusicController? _music;
+    private MusicPlayerWindow? _musicWindow;
+
+    /// <summary>Created on first use, so NAudio is not loaded unless the player is opened.</summary>
+    public MusicController Music => _music ??= new MusicController(Host);
+    public bool MusicActive => _music is not null && (_music.IsPlaying || _musicWindow is not null);
+
+    public void OpenMusic()
+    {
+        if (_musicWindow is not null)
+        {
+            if (!_musicWindow.IsVisible) _musicWindow.Show();
+            if (_musicWindow.WindowState == WindowState.Minimized) _musicWindow.WindowState = WindowState.Normal;
+            _musicWindow.Activate();
+            return;
+        }
+        _musicWindow = new MusicPlayerWindow(Music, Host);
+        _musicWindow.Closed += (_, _) => _musicWindow = null;
+        _musicWindow.Show();
+        _musicWindow.Activate();
+    }
+
+    public void Toast(string message) => _host?.ShowToast(message);
+
     public bool Minimized { get; private set; }
 
     /// <summary>Hides the desktop layer and the dock; the tray icon (and the Command hotkey) bring ORBIT back.</summary>
@@ -356,6 +380,12 @@ public partial class App : Application
             case "widgets": OpenWidgets(); break;
             case "mute": ToggleMute(); break;
             case "minimize": MinimizeOrbit(); break;
+            case "music": OpenMusic(); break;
+            case "musicPlay": if (_music is null) OpenMusic(); Music.TogglePlay(); break;
+            case "musicNext": Music.Next(); break;
+            case "musicPrev": Music.Previous(); break;
+            case "browser": BrowserLauncher.Open(false); break;
+            case "browserPrivate": BrowserLauncher.Open(true); break;
             case "wallNext": Host.CycleWallpaper(1); break;
             case "wallPrev": Host.CycleWallpaper(-1); break;
             case "gallery": new GalleryWindow(Host).Show(); break;
@@ -466,6 +496,7 @@ public partial class App : Application
             _hotkeys?.Dispose();
             _fullscreen?.Dispose();
             _tray?.Dispose();
+            _music?.Dispose();
             _governorTimer?.Stop();
             _trimTimer?.Stop();
             if (_host is not null)

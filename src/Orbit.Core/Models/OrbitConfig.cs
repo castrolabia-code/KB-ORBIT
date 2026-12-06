@@ -20,6 +20,7 @@ public sealed class OrbitConfig
     public LayoutSettings Layout { get; set; } = new();
     public PrivacySettings Privacy { get; set; } = new();
     public WidgetSettings Widgets { get; set; } = new();
+    public Orbit.Core.Music.MusicSettings Music { get; set; } = new();
     public List<LaunchGroup> LaunchGroups { get; set; } = [];
     public List<RecentEntry> Recent { get; set; } = [];
     public List<string> Favorites { get; set; } = [];

@@ -3,6 +3,14 @@
 All notable changes to KB - ORBIT. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
 ## [0.1.0-alpha] — unreleased
+### Added (second user request, 2026-12-06)
+- ORBIT Music: minimalist player with playlist (files, folders, drag & drop, M3U open/save, search, reorder),
+  shuffle and repeat (off/all/one), seek, volume, balance, 10-band equalizer with preamp and presets, spectrum
+  visualizer with peak caps, keyboard media keys, mini mode, always-on-top, minimize to tray while playing.
+- Personal panel backgrounds: any image or a looping, muted video per panel, with a darkening level. Video
+  pauses while hidden, in Ghost Mode, during fullscreen apps and when effects are off.
+- Browser button in the spaces bar: opens the default browser; right-click for a private window or a web address.
+
 ### Added (redesign after first user test, 2026-12-06)
 - Five neon themes (Neon Pulse — new default —, Synthwave, Cyber Grid, Aurora, Nebula) with a second accent
   colour, neon rims, gradient accents and glows; seven new procedural futuristic wallpapers (original, generated

@@ -44,6 +44,8 @@ public sealed class PanelView : Grid
     private readonly TextBlock _lockGlyph;
     private readonly Button _collapseButton;
     private readonly Border _rim;
+    private readonly Grid _media = new() { IsHitTestVisible = false };
+    private MediaElement? _video;
     private readonly TranslateTransform _lift = new();
     private readonly StackPanel _quick = new() { Margin = new Thickness(10, 8, 10, 2) };
     private TextBox? _quickBox;
@@ -75,6 +77,9 @@ public sealed class PanelView : Grid
         var material = new Border();
         material.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.SurfaceMaterial");
         Children.Add(material);
+        Children.Add(_media);
+        _media.SizeChanged += (_, _) => ClipMedia();
+        LoadPersonalBackground();
         var sheen = new Border { IsHitTestVisible = false };
         sheen.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.SurfaceSheen");
         Children.Add(sheen);
@@ -314,6 +319,21 @@ public sealed class PanelView : Grid
             opacity.Items.Add(UiFactory.Menu($"{o * 100:0} %", () => { Model.Opacity = oo; Opacity = oo; _host.MarkDirty(); }, null, null, Math.Abs(Model.Opacity - o) < 0.01));
         }
         m.Items.Add(opacity);
+        var bg = new MenuItem { Header = Loc.T("panel.background"), Icon = UiFactory.Glyph(Glyphs.Photo, 13, "Orbit.Brush.TextSecondary") };
+        bg.Items.Add(UiFactory.Menu(Loc.T("panel.bgImage"), () => PickBackground(video: false), Glyphs.Photo));
+        bg.Items.Add(UiFactory.Menu(Loc.T("panel.bgVideo"), () => PickBackground(video: true), Glyphs.Video));
+        if (Model.Background is not null)
+        {
+            var dim = new MenuItem { Header = Loc.T("panel.bgDim") };
+            foreach (var d in new[] { 0.0, 0.25, 0.45, 0.65 })
+            {
+                var dd = d;
+                dim.Items.Add(UiFactory.Menu($"{d * 100:0} %", () => { Model.BackgroundDim = dd; LoadPersonalBackground(); _host.MarkDirty(); }, null, null, Math.Abs(Model.BackgroundDim - d) < 0.01));
+            }
+            bg.Items.Add(dim);
+            bg.Items.Add(UiFactory.Menu(Loc.T("panel.bgRemove"), () => { Model.Background = null; LoadPersonalBackground(); _host.MarkDirty(); }, Glyphs.Delete));
+        }
+        m.Items.Add(bg);
         var size = new MenuItem { Header = Loc.T("panel.size"), Icon = UiFactory.Glyph(Glyphs.Grid, 13, "Orbit.Brush.TextSecondary") };
         foreach (var (ps, w, h) in new[] { (PanelSize.Compact, 248.0, 176.0), (PanelSize.Medium, 360.0, 240.0), (PanelSize.Large, 520.0, 360.0), (PanelSize.Horizontal, 640.0, 176.0), (PanelSize.Vertical, 224.0, 480.0) })
         {
@@ -405,6 +425,115 @@ public sealed class PanelView : Grid
             Changed();
         }
     }
+
+    // ------------------------------------------------------------------ personal background (image or looping video)
+
+    public static readonly string[] ImageExtensions = [".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tif", ".tiff"];
+    public static readonly string[] VideoExtensions = [".mp4", ".m4v", ".wmv", ".avi", ".mov", ".webm"];
+
+    private void PickBackground(bool video)
+    {
+        var exts = video ? VideoExtensions : ImageExtensions;
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Loc.T(video ? "panel.bgVideoFilter" : "panel.bgImageFilter") + "|" + string.Join(";", exts.Select(e => "*" + e)) };
+        if (dlg.ShowDialog() != true) return;
+        if (!video && new FileInfo(dlg.FileName).Length > 64L * 1024 * 1024) { _host.ShowToast(Loc.T("toast.fileTooLarge")); return; }
+        Model.Background = dlg.FileName;
+        LoadPersonalBackground();
+        _host.Sound.Play(SoundEvents.Confirm);
+        _host.MarkDirty();
+    }
+
+    private static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+    private void LoadPersonalBackground()
+    {
+        StopVideo();
+        _media.Children.Clear();
+        var path = Model.Background;
+        if (string.IsNullOrWhiteSpace(path)) return;
+        if (!File.Exists(path))
+        {
+            Log.Warn("panel background missing: " + path);
+            return;
+        }
+        try
+        {
+            if (IsVideo(path))
+            {
+                _video = new MediaElement
+                {
+                    Source = new Uri(path),
+                    LoadedBehavior = MediaState.Manual,
+                    UnloadedBehavior = MediaState.Close,
+                    IsMuted = true,
+                    Volume = 0,
+                    Stretch = Stretch.UniformToFill,
+                    ScrubbingEnabled = true,
+                };
+                _video.MediaEnded += (_, _) => { if (_video is not null) { _video.Position = TimeSpan.Zero; _video.Play(); } };
+                _video.MediaFailed += (_, e) => { Log.Warn("panel video: " + e.ErrorException?.Message); _host.ShowToast(Loc.T("panel.bgVideoFailed")); };
+                _media.Children.Add(_video);
+                UpdateVideoState();
+                _host.FullscreenChanged += OnFullscreen;
+                _host.GhostChanged += OnGhost;
+                IsVisibleChanged += OnVisibleChanged;
+            }
+            else
+            {
+                var img = new System.Windows.Media.Imaging.BitmapImage();
+                img.BeginInit();
+                img.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                img.DecodePixelWidth = (int)Math.Clamp(Model.Width * 2, 400, 1600);
+                img.UriSource = new Uri(path);
+                img.EndInit();
+                img.Freeze();
+                _media.Children.Add(new Image { Source = img, Stretch = Stretch.UniformToFill });
+            }
+            var dim = new Border { Background = new SolidColorBrush(Color.FromArgb((byte)(255 * Math.Clamp(Model.BackgroundDim, 0, 0.85)), 0, 0, 0)) };
+            _media.Children.Add(dim);
+            ClipMedia();
+            Motion.FadeIn(_media, 260);
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or UriFormatException or InvalidOperationException or ArgumentException)
+        {
+            Log.Warn("panel background: " + ex.Message);
+            _host.ShowToast(Loc.T("panel.bgFailed"));
+            _media.Children.Clear();
+        }
+    }
+
+    private void ClipMedia()
+    {
+        var r = (CornerRadius)Application.Current.FindResource("Orbit.Radius");
+        _media.Clip = new RectangleGeometry(new Rect(0, 0, _media.ActualWidth, _media.ActualHeight), r.TopLeft, r.TopLeft);
+    }
+
+    /// <summary>The loop plays only while it can be seen and effects are allowed; otherwise it holds a still frame.</summary>
+    private void UpdateVideoState()
+    {
+        if (_video is null) return;
+        var play = IsVisible && !_host.FullscreenActive && !_host.Ghost && _host.Effects.AnimationsEnabled;
+        if (play) _video.Play();
+        else _video.Pause();
+    }
+
+    private void OnFullscreen(bool _) => Dispatcher.BeginInvoke(UpdateVideoState);
+    private void OnGhost(bool _) => UpdateVideoState();
+    private void OnVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateVideoState();
+
+    private void StopVideo()
+    {
+        if (_video is null) return;
+        _host.FullscreenChanged -= OnFullscreen;
+        _host.GhostChanged -= OnGhost;
+        IsVisibleChanged -= OnVisibleChanged;
+        _video.Stop();
+        _video.Close();
+        _video = null;
+    }
+
+    /// <summary>Called when the panel is removed from the desktop so the decoder is released.</summary>
+    public void ReleaseMedia() => StopVideo();
 
     // ------------------------------------------------------------------ quick add (mini search)
 

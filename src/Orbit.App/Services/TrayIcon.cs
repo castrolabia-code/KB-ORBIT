@@ -43,6 +43,16 @@ public sealed class TrayIcon : IDisposable
         var m = new ContextMenu();
         m.Items.Add(UiFactory.Menu("ORBIT Command", () => App.Instance.OpenCommand(), Glyphs.Search, _host.Config.Hotkeys.Command));
         m.Items.Add(UiFactory.Menu("ORBIT Studio", () => App.Instance.OpenStudio(), Glyphs.Settings, _host.Config.Hotkeys.Studio));
+        var music = new MenuItem { Header = "ORBIT Music", Icon = UiFactory.Glyph(Glyphs.Music, 13, "Orbit.Brush.TextSecondary") };
+        music.Items.Add(UiFactory.Menu(Loc.T("music.show"), App.Instance.OpenMusic, Glyphs.Music));
+        if (App.Instance.MusicActive)
+        {
+            var playing = App.Instance.Music.IsPlaying;
+            music.Items.Add(UiFactory.Menu(Loc.T(playing ? "music.pause" : "music.play"), App.Instance.Music.TogglePlay, playing ? Glyphs.Pause : Glyphs.Play));
+            music.Items.Add(UiFactory.Menu(Loc.T("music.next"), App.Instance.Music.Next, Glyphs.Next));
+            music.Items.Add(UiFactory.Menu(Loc.T("music.prev"), App.Instance.Music.Previous, Glyphs.Previous));
+        }
+        m.Items.Add(music);
         m.Items.Add(App.Instance.Minimized
             ? UiFactory.Menu(Loc.T("tray.restore"), App.Instance.RestoreOrbit, Glyphs.Window)
             : UiFactory.Menu(Loc.T("bar.minimize"), App.Instance.MinimizeOrbit, Glyphs.Minimize));

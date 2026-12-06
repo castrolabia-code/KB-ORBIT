@@ -17,6 +17,10 @@ public sealed class OrbitPanel
     public string? Accent { get; set; }
     /// <summary>0.4–1.0 surface opacity multiplier.</summary>
     public double Opacity { get; set; } = 1.0;
+    /// <summary>Optional personal background for this panel: an image or a looping video (absolute path).</summary>
+    public string? Background { get; set; }
+    /// <summary>0–0.85 darkening over the panel background so labels stay readable.</summary>
+    public double BackgroundDim { get; set; } = 0.45;
     public SortMode Sort { get; set; } = SortMode.Manual;
     public List<OrbitItem> Items { get; set; } = [];
 

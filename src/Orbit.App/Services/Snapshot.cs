@@ -94,6 +94,28 @@ public partial class App
             await Shot($"{id}-command", () => new CommandWindow(host).DetachRoot("set"), 720, 520);
             await Shot($"{id}-gallery", () => { var g = GalleryWindow.BuildContent(host); g.Margin = new Thickness(24); return g; }, 1240, 1180, backdrop: true);
         }
+        // ORBIT Music and a panel with a personal background, in the default neon theme.
+        SetTheme("neon-pulse");
+        host.Config.Music.Playlist = ["C:\\Music\\Nova Drive - Midnight Circuit.mp3", "C:\\Music\\Lumen Fields - Aurora Run.flac", "C:\\Music\\Kite Arcade - Satellite Heart.m4a", "C:\\Music\\Echo Valley - Glass Horizon.mp3"];
+        host.Config.Music.CurrentIndex = 1;
+        host.Config.Music.EqualizerGains = [5, 4, 1, 0, -1, 1, 2, 4, 5, 5];
+        host.Config.Music.EqualizerEnabled = true;
+        using (var music = new MusicController(host))
+        {
+            await Shot("music-full", () => new MusicPlayerWindow(music, host).DetachRoot(), 520, 760, backdrop: true);
+            await Shot("music-eq", () => new MusicPlayerWindow(music, host).DetachRoot(equalizer: true), 520, 760, backdrop: true);
+            host.Config.Music.MiniMode = true;
+            await Shot("music-mini", () => new MusicPlayerWindow(music, host).DetachRoot(), 520, 120, backdrop: true);
+            host.Config.Music.MiniMode = false;
+        }
+        var bgPanel = host.ActiveSpace.Panels.FirstOrDefault();
+        if (bgPanel is not null)
+        {
+            bgPanel.Background = Path.Combine(OrbitHost.WallpaperDir, "neon-circuit.jpg");
+            await Shot("desktop-panel-background", () => new DesktopWindow(host, fakeMonitor).DetachRoot(), 1920, 1032);
+            bgPanel.Background = null;
+        }
+
         // One pass over every Studio section and wizard step with the default theme.
         SetTheme("orbital-titanium");
         foreach (var (section, _) in StudioWindow.Sections)

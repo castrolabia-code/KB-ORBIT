@@ -155,9 +155,14 @@ public sealed class OrbitHost : IDisposable
 
     public void ApplySound() => Sound.Apply(Config.Sound);
 
+    /// <summary>True while a fullscreen app (game, video, presentation) owns the screen.</summary>
+    public bool FullscreenActive => _fullscreenActive;
+    public event Action<bool>? FullscreenChanged;
+
     public void SetFullscreen(bool active)
     {
         _fullscreenActive = active;
+        FullscreenChanged?.Invoke(active);
         Sound.Suppressed = SafeMode || !Effects.SoundsAllowed || active;
     }
 
@@ -409,6 +414,9 @@ public sealed class OrbitHost : IDisposable
             ("action.widgets", "action:widgets", Glyphs.Widgets), ("action.mute", "action:mute", Glyphs.Mute),
             ("action.gallery", "action:gallery", Glyphs.Palette), ("action.minimize", "action:minimize", Glyphs.Minimize),
             ("action.wallNext", "action:wallNext", Glyphs.Forward), ("action.wallPrev", "action:wallPrev", Glyphs.Back),
+            ("action.music", "action:music", Glyphs.Music), ("action.musicPlay", "action:musicPlay", Glyphs.Play),
+            ("action.musicNext", "action:musicNext", Glyphs.Next), ("action.musicPrev", "action:musicPrev", Glyphs.Previous),
+            ("action.browser", "action:browser", Glyphs.Globe), ("action.browserPrivate", "action:browserPrivate", Glyphs.Private),
         };
         Search.Replace(SearchCategory.Action, actions.Select(a =>
             new SearchEntry(Loc.T(a.Key), Loc.T("search.action"), SearchCategory.Action, a.Id, ItemKind.SystemTool, a.Glyph)));
