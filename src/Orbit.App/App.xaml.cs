@@ -170,7 +170,7 @@ public partial class App : Application
             File.Move(paths.ConfigFile, paths.ConfigFile + ".reset-" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture), overwrite: true);
         }
 
-        var store = new ConfigStore(paths.ConfigFile, new DefaultConfigFactory(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "es" : "en"));
+        var store = new ConfigStore(paths.ConfigFile, new DefaultConfigFactory(snapshotDir is not null || CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "es" : "en"));
         var load = store.Load();
         var config = load.Config;
         Loc.Load(Path.Combine(AppContext.BaseDirectory, "i18n"), config.Language);

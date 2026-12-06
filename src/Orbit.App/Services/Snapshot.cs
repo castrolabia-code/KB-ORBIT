@@ -108,6 +108,34 @@ public partial class App
             await Shot("music-mini", () => new MusicPlayerWindow(music, host).DetachRoot(), 520, 120, backdrop: true);
             host.Config.Music.MiniMode = false;
         }
+        // Showcase desktops for product material: extra panels with personal backgrounds.
+        var space = host.ActiveSpace;
+        var basePanels = space.Panels.ToList();
+        if (basePanels.Count > 0)
+        {
+            var items = basePanels.SelectMany(p => p.Items).ToList();
+            Orbit.Core.Models.OrbitPanel Extra(string title, double x, double y, double w, double h, string wall, int take, int skip) => new()
+            {
+                Title = title, X = x, Y = y, Width = w, Height = h, BackgroundDim = 0.35,
+                Background = Path.Combine(OrbitHost.WallpaperDir, wall),
+                Items = items.Skip(skip).Take(take).Select(i => i.Clone()).ToList(),
+            };
+            var extras = new[]
+            {
+                Extra("Estudio", 48, 300, 520, 300, "neon-synthwave.jpg", 6, 0),
+                Extra("Multimedia", 600, 300, 400, 300, "neon-aurora.jpg", 4, 6),
+                Extra("Proyectos", 1032, 96, 360, 240, "neon-circuit.jpg", 5, 2),
+            };
+            space.Panels.AddRange(extras);
+            foreach (var t in new[] { "neon-pulse", "cyber-grid", "synthwave" })
+            {
+                SetTheme(t);
+                await Shot($"showcase-{t}", () => new DesktopWindow(host, fakeMonitor).DetachRoot(), 1920, 1032);
+            }
+            foreach (var x in extras) space.Panels.Remove(x);
+            SetTheme("neon-pulse");
+        }
+
         var bgPanel = host.ActiveSpace.Panels.FirstOrDefault();
         if (bgPanel is not null)
         {
