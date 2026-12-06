@@ -20,7 +20,7 @@ public sealed class TrayIcon : IDisposable
         _icon = new Forms.NotifyIcon
         {
             Icon = stream is null ? System.Drawing.SystemIcons.Application : new System.Drawing.Icon(stream),
-            Text = "KB - ORBIT" + (host.SafeMode ? " (safe mode)" : string.Empty),
+            Text = "KB - ORBIT " + AppInfo.Version + (host.SafeMode ? " (safe mode)" : string.Empty),
             Visible = true,
         };
         _icon.MouseUp += (_, e) =>

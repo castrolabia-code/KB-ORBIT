@@ -48,6 +48,65 @@ public partial class App : Application
 
     private OrbitHost Host => _host ?? throw new InvalidOperationException("not started");
 
+    private const string ExitEventName = @"Local\KB-ORBIT-CastroLabs-exit";
+    private EventWaitHandle? _exitRequest;
+
+    /// <summary>
+    /// After an update, an older ORBIT may still be running (or one started from another folder). A different
+    /// build hands over: it is asked to close cleanly; a version too old to understand the request is closed
+    /// only after the user agrees. Returns true when this process now owns the single-instance mutex.
+    /// </summary>
+    private static bool TakeOverOlderInstance(Mutex mutex)
+    {
+        var me = Environment.ProcessPath ?? string.Empty;
+        var myVersion = AppInfo.Version;
+        Process? other = null;
+        string otherVersion = "?";
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(me)))
+        {
+            if (p.Id == Environment.ProcessId) { p.Dispose(); continue; }
+            try
+            {
+                var path = p.MainModule?.FileName ?? string.Empty;
+                var v = FileVersionInfo.GetVersionInfo(path).ProductVersion?.Split('+')[0] ?? "?";
+                if (string.Equals(path, me, StringComparison.OrdinalIgnoreCase) && v == myVersion) { p.Dispose(); continue; }
+                other = p;
+                otherVersion = v;
+                break;
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                p.Dispose();
+            }
+        }
+        if (other is null) return false;
+        using (other)
+        {
+            try { using var ev = EventWaitHandle.OpenExisting(ExitEventName); ev.Set(); }
+            catch (WaitHandleCannotBeOpenedException) { }
+            if (Acquire(mutex, 6000)) return true;
+
+            var es = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+            var text = es
+                ? $"Hay otra versión de KB - ORBIT abierta ({otherVersion}). Esta es la {myVersion}.\n\n¿Cerrar la versión anterior y abrir esta?"
+                : $"Another version of KB - ORBIT is running ({otherVersion}). This one is {myVersion}.\n\nClose the older version and open this one?";
+            if (MessageBox.Show(text, "KB - ORBIT", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+            try
+            {
+                other.Kill();
+                other.WaitForExit(5000);
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+            return Acquire(mutex, 5000);
+        }
+    }
+
+    private static bool Acquire(Mutex mutex, int ms)
+    {
+        try { return mutex.WaitOne(ms); }
+        catch (AbandonedMutexException) { return true; }
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -67,14 +126,20 @@ public partial class App : Application
         if (snapshotDir is null)
         {
             _mutex = new Mutex(true, MutexName, out var created);
-            if (!created)
+            if (!created && !TakeOverOlderInstance(_mutex))
             {
-                // Another instance is running: ask it to show itself and leave.
+                // The same build is already running: ask it to show itself and leave.
                 try { using var ev = EventWaitHandle.OpenExisting(ActivateEventName); ev.Set(); }
                 catch (WaitHandleCannotBeOpenedException) { }
                 Shutdown(0);
                 return;
             }
+            _exitRequest = new EventWaitHandle(false, EventResetMode.AutoReset, ExitEventName);
+            var exitWatch = new Thread(() =>
+            {
+                if (_exitRequest.WaitOne() && !_exiting) Dispatcher.BeginInvoke(ExitOrbit);
+            }) { IsBackground = true, Name = "orbit-exit-request" };
+            exitWatch.Start();
             _activate = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
             var t = new Thread(() =>
             {
