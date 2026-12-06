@@ -9,6 +9,7 @@ using Orbit.Audio;
 using Orbit.Core.Layout;
 using Orbit.Core.Localization;
 using Orbit.Core.Models;
+using Orbit.Core.Search;
 using Orbit.Core.Services;
 using Orbit.UI;
 using Orbit.Windows;
@@ -42,6 +43,8 @@ public sealed class PanelView : Grid
     private readonly TextBlock _count;
     private readonly TextBlock _lockGlyph;
     private readonly Button _collapseButton;
+    private readonly StackPanel _quick = new() { Margin = new Thickness(10, 8, 10, 2) };
+    private TextBox? _quickBox;
     private Point _dragStart;
     private Point _panelStart;
     private bool _moving;
@@ -98,6 +101,9 @@ public sealed class PanelView : Grid
         var menuButton = UiFactory.IconButton(Glyphs.More, Loc.T("panel.menu"), OpenMenu, 28);
         DockPanel.SetDock(menuButton, Dock.Right);
         header.Children.Add(menuButton);
+        var addButton = UiFactory.IconButton(Glyphs.Search, Loc.T("panel.quickAdd"), ToggleQuickAdd, 28);
+        DockPanel.SetDock(addButton, Dock.Right);
+        header.Children.Add(addButton);
         _collapseButton = UiFactory.IconButton(model.Collapsed ? Glyphs.Expand : Glyphs.Collapse, Loc.T(model.Collapsed ? "panel.expand" : "panel.collapse"), ToggleCollapse, 28);
         DockPanel.SetDock(_collapseButton, Dock.Right);
         header.Children.Add(_collapseButton);
@@ -127,6 +133,10 @@ public sealed class PanelView : Grid
         divider.SetResourceReference(Border.BackgroundProperty, "Orbit.Brush.Border");
         DockPanel.SetDock(divider, Dock.Top);
         content.Children.Add(divider);
+
+        DockPanel.SetDock(_quick, Dock.Top);
+        _quick.Visibility = Visibility.Collapsed;
+        content.Children.Add(_quick);
 
         _items.Margin = new Thickness(8, 6, 8, 8);
         _scroll = new ScrollViewer { Content = _items, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
@@ -357,6 +367,120 @@ public sealed class PanelView : Grid
             Changed();
         }
     }
+
+    // ------------------------------------------------------------------ quick add (mini search)
+
+    private static readonly HashSet<SearchCategory> QuickCategories =
+        [SearchCategory.Application, SearchCategory.Shortcut, SearchCategory.Folder, SearchCategory.Document, SearchCategory.Recent, SearchCategory.SystemTool];
+
+    /// <summary>Opens a small search field inside the panel: type a name, pick a result, and it is added here.</summary>
+    private void ToggleQuickAdd()
+    {
+        if (_quick.Visibility == Visibility.Visible)
+        {
+            CloseQuickAdd();
+            return;
+        }
+        if (Model.Collapsed) ToggleCollapse();
+        _quick.Children.Clear();
+        var results = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
+        var box = new TextBox { MinHeight = 30, VerticalContentAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(box, Loc.T("panel.quickAdd"));
+        var hint = UiFactory.Text(Loc.T("panel.quickAddHint"), "Orbit.Text.Caption");
+        hint.Margin = new Thickness(10, 0, 0, 0);
+        hint.VerticalAlignment = VerticalAlignment.Center;
+        hint.IsHitTestVisible = false;
+        var field = new Grid();
+        field.Children.Add(box);
+        field.Children.Add(hint);
+        _quick.Children.Add(field);
+        _quick.Children.Add(results);
+        _quickBox = box;
+        var current = new List<SearchEntry>();
+
+        void Update()
+        {
+            hint.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            results.Children.Clear();
+            current.Clear();
+            var q = box.Text.Trim();
+            if (q.Length == 0) return;
+            current.AddRange(_host.Search.Query(q, 24).Select(r => r.Entry).Where(e => QuickCategories.Contains(e.Category)).Take(5));
+            if (current.Count == 0 && (File.Exists(q) || Directory.Exists(q)))
+            {
+                var it = ShellLauncher.ItemFromTarget(q);
+                current.Add(new SearchEntry(it.DisplayName, q, SearchCategory.Document, it.Target, it.Kind));
+            }
+            if (current.Count == 0)
+            {
+                var none = UiFactory.Text(Loc.T("panel.quickAddNone"), "Orbit.Text.Caption");
+                none.Margin = new Thickness(8, 6, 0, 4);
+                results.Children.Add(none);
+                return;
+            }
+            for (var i = 0; i < current.Count; i++)
+            {
+                var e = current[i];
+                var row = new Button { Style = UiFactory.S("Orbit.Button.Ghost"), HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 1, 0, 1) };
+                var rc = new DockPanel();
+                var plus = UiFactory.Glyph(Glyphs.Add, 11, "Orbit.Brush.Accent");
+                DockPanel.SetDock(plus, Dock.Right);
+                rc.Children.Add(plus);
+                var g = UiFactory.Glyph(e.Glyph ?? KindGlyph(e.Kind), 13, i == 0 ? "Orbit.Brush.Accent" : "Orbit.Brush.TextSecondary");
+                g.Margin = new Thickness(0, 0, 8, 0);
+                rc.Children.Add(g);
+                var label = new StackPanel();
+                label.Children.Add(new TextBlock { Text = e.Title, TextTrimming = TextTrimming.CharacterEllipsis });
+                if (!string.IsNullOrEmpty(e.Subtitle)) label.Children.Add(new TextBlock { Text = e.Subtitle, FontSize = 10.5, Opacity = 0.65, TextTrimming = TextTrimming.CharacterEllipsis });
+                rc.Children.Add(label);
+                row.Content = rc;
+                row.Click += (_, _) => AddEntry(e);
+                results.Children.Add(row);
+                Motion.SlideIn(row, 0, -6, 160 + i * 30);
+            }
+        }
+
+        box.TextChanged += (_, _) => Update();
+        box.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && current.Count > 0) { AddEntry(current[0]); e.Handled = true; }
+            else if (e.Key == Key.Escape) { CloseQuickAdd(); e.Handled = true; }
+        };
+        Update();
+        _quick.Visibility = Visibility.Visible;
+        WallpaperFlyout.DropIn(_quick);
+        // The desktop layer is a non-activating tool window: activate it so the field can take keystrokes.
+        Window.GetWindow(this)?.Activate();
+        Dispatcher.BeginInvoke(() => { box.Focus(); Keyboard.Focus(box); }, System.Windows.Threading.DispatcherPriority.Input);
+
+        void AddEntry(SearchEntry e)
+        {
+            if (Model.Items.Any(i => string.Equals(i.Target, e.Target, StringComparison.OrdinalIgnoreCase)))
+            {
+                _host.ShowToast(Loc.T("panel.quickAddExists", e.Title));
+                return;
+            }
+            Model.Items.Add(new OrbitItem { Kind = e.Kind, Target = e.Target, DisplayName = e.Title, Glyph = e.Kind == ItemKind.SystemTool ? e.Glyph : null });
+            _host.Sound.Play(SoundEvents.Confirm);
+            Changed();
+            box.Clear();
+            box.Focus();
+        }
+    }
+
+    private void CloseQuickAdd()
+    {
+        Motion.FadeOut(_quick, 120, () => _quick.Children.Clear());
+        _quickBox = null;
+    }
+
+    private static string KindGlyph(ItemKind k) => k switch
+    {
+        ItemKind.Folder => Glyphs.Folder,
+        ItemKind.File => Glyphs.Document,
+        ItemKind.Url => Glyphs.Link,
+        _ => Glyphs.App,
+    };
 
     // ------------------------------------------------------------------ collapse / lock
 
