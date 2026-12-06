@@ -20,7 +20,7 @@ public static class WallpaperFlyout
 {
     private static Popup? _open;
 
-    public static void Show(OrbitHost host, FrameworkElement anchor, Action<OrbitSpace> pickFile)
+    public static void Show(OrbitHost host, FrameworkElement anchor, Action<OrbitSpace> pickFile, Action<OrbitSpace> pickVideo)
     {
         if (_open is { IsOpen: true }) { _open.IsOpen = false; return; }
         var space = host.ActiveSpace;
@@ -91,6 +91,9 @@ public static class WallpaperFlyout
 
         var foot = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
         foot.Children.Add(UiFactory.Button(Loc.T("wall.fromFile"), () => { popup.IsOpen = false; pickFile(space); }, "", Glyphs.Folder));
+        var video = UiFactory.Button(Loc.T("wall.video"), () => { popup.IsOpen = false; pickVideo(space); }, "", Glyphs.Video);
+        video.Margin = new Thickness(8, 0, 0, 0);
+        foot.Children.Add(video);
         var reset = UiFactory.Button(Loc.T("wall.themeDefault"), () => { host.SetWallpaper(space, null); Mark(Path.GetFileName(host.WallpaperPath(space))); }, "Orbit.Button.Ghost", Glyphs.Undo);
         reset.Margin = new Thickness(8, 0, 0, 0);
         foot.Children.Add(reset);

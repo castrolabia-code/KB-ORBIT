@@ -348,6 +348,13 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         var path = _host.WallpaperPath(space);
         if (!force && path == _wallpaperPath) return;
         _wallpaperPath = path;
+        ReleaseVideoWallpaper();
+        if (Orbit.Core.Media.MediaFiles.IsVideo(path))
+        {
+            LoadVideoWallpaper(path);
+            foreach (var v in _panelViews) v.UpdateBackdrop();
+            return;
+        }
         try
         {
             var aspect = _monitor.WorkAreaPx.Width / Math.Max(1, _monitor.WorkAreaPx.Height);
@@ -370,6 +377,78 @@ public sealed class DesktopWindow : Window, IDesktopSurface
             _backdrop = null;
         }
         foreach (var v in _panelViews) v.UpdateBackdrop();
+    }
+
+    // ------------------------------------------------------------------ animated (video) wallpaper per space
+
+    private MediaElement? _videoWall;
+
+    private void LoadVideoWallpaper(string path)
+    {
+        _wallpaper.Source = null;
+        _backdrop = null; // panels fall back to their own material over a moving background
+        try
+        {
+            _videoWall = new MediaElement
+            {
+                Source = new Uri(path),
+                LoadedBehavior = MediaState.Manual,
+                UnloadedBehavior = MediaState.Close,
+                IsMuted = true,
+                Volume = 0,
+                Stretch = Stretch.UniformToFill,
+                ScrubbingEnabled = true,
+                IsHitTestVisible = false,
+            };
+            _videoWall.MediaEnded += (_, _) => { if (_videoWall is not null) { _videoWall.Position = TimeSpan.Zero; _videoWall.Play(); } };
+            _videoWall.MediaFailed += (_, e) =>
+            {
+                Log.Warn("video wallpaper: " + e.ErrorException?.Message);
+                _host.ShowToast(Loc.T("panel.bgVideoFailed"));
+            };
+            _root.Children.Insert(_root.Children.IndexOf(_wallpaper) + 1, _videoWall);
+            _host.FullscreenChanged += OnFullscreenForVideo;
+            _host.AppearanceChanged += UpdateVideoWallpaper;
+            IsVisibleChanged += OnVisibleForVideo;
+            UpdateVideoWallpaper();
+            Motion.FadeIn(_videoWall, 320);
+        }
+        catch (Exception ex) when (ex is UriFormatException or InvalidOperationException or ArgumentException)
+        {
+            Log.Warn("video wallpaper: " + ex.Message);
+            ReleaseVideoWallpaper();
+        }
+    }
+
+    /// <summary>The loop plays only while the desktop can be seen and effects are allowed; otherwise it holds a frame.</summary>
+    private void UpdateVideoWallpaper()
+    {
+        if (_videoWall is null) return;
+        if (IsVisible && !_host.FullscreenActive && _host.Effects.AnimationsEnabled) _videoWall.Play();
+        else _videoWall.Pause();
+    }
+
+    private void OnFullscreenForVideo(bool _) => Dispatcher.BeginInvoke(UpdateVideoWallpaper);
+    private void OnVisibleForVideo(object sender, DependencyPropertyChangedEventArgs e) => UpdateVideoWallpaper();
+
+    private void ReleaseVideoWallpaper()
+    {
+        if (_videoWall is null) return;
+        _host.FullscreenChanged -= OnFullscreenForVideo;
+        _host.AppearanceChanged -= UpdateVideoWallpaper;
+        IsVisibleChanged -= OnVisibleForVideo;
+        _videoWall.Stop();
+        _videoWall.Close();
+        _root.Children.Remove(_videoWall);
+        _videoWall = null;
+    }
+
+    private void PickVideoWallpaper(OrbitSpace s)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Loc.T("panel.bgVideoFilter") + "|" + Orbit.Core.Media.MediaFiles.DialogPattern(Orbit.Core.Media.MediaFiles.VideoExtensions) };
+        if (dlg.ShowDialog() != true) return;
+        _host.SetWallpaper(s, dlg.FileName);
+        _host.Sound.Play(SoundEvents.Confirm);
     }
 
     private static BitmapSource Decode(string path, int width)
@@ -511,10 +590,21 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         actions.Children.Add(UiFactory.IconButton(Glyphs.Music, "ORBIT Music", () => App.Instance.OpenMusic()));
         actions.Children.Add(UiFactory.IconButton(Glyphs.Settings, "ORBIT Studio", () => App.Instance.OpenStudio()));
         Button? wallBtn = null;
-        wallBtn = UiFactory.IconButton(Glyphs.Palette, Loc.T("bar.wallpapers"), () => WallpaperFlyout.Show(_host, wallBtn!, s => PickWallpaper(s)));
+        wallBtn = UiFactory.IconButton(Glyphs.Palette, Loc.T("bar.wallpapers"), () => WallpaperFlyout.Show(_host, wallBtn!, s => PickWallpaper(s), s => PickVideoWallpaper(s)));
         actions.Children.Insert(actions.Children.Count - 1, wallBtn);
         var minBtn = UiFactory.IconButton(Glyphs.Minimize, Loc.T("bar.minimize"), () => App.Instance.MinimizeOrbit());
         actions.Children.Add(minBtn);
+        Button? powerBtn = null;
+        powerBtn = UiFactory.IconButton(Glyphs.Power, Loc.T("bar.power"), () =>
+        {
+            var pm = new ContextMenu { PlacementTarget = powerBtn, Placement = PlacementMode.Bottom };
+            pm.Items.Add(UiFactory.Menu(Loc.T("power.exit"), App.Instance.ExitOrbit, Glyphs.Power, _host.Config.Hotkeys.EmergencyExit));
+            pm.Items.Add(UiFactory.Menu(Loc.T("power.restart"), () => App.Instance.Restart(null), Glyphs.Redo));
+            pm.Items.Add(UiFactory.Menu(Loc.T("bar.minimize"), App.Instance.MinimizeOrbit, Glyphs.Minimize));
+            pm.IsOpen = true;
+        });
+        powerBtn.SetResourceReference(ForegroundProperty, "Orbit.Brush.Error");
+        actions.Children.Add(powerBtn);
         if (_host.StudioSilenceActive)
         {
             var chip = new Border { Style = UiFactory.S("Orbit.Chip"), Margin = new Thickness(6, 0, 6, 0), ToolTip = Loc.T("silence.activeTip", _host.StudioSilence.ActiveProcess ?? "") };
@@ -908,6 +998,7 @@ public sealed class DesktopWindow : Window, IDesktopSurface
         _host.AppearanceChanged -= OnAppearanceChanged;
         _host.WallpaperChanged -= OnWallpaperChanged;
         foreach (var v in _panelViews) v.ReleaseMedia();
+        ReleaseVideoWallpaper();
         _host.GhostChanged -= ApplyGhost;
         _host.Toast -= ShowToast;
         _widgets?.Dispose();

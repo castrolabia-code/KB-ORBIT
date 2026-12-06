@@ -101,3 +101,13 @@ public class MusicTests
         Assert.Equal(Equalizer.Bands.Length, new MusicSettings().EqualizerGains.Length);
     }
 }
+
+public class MediaFilesTests
+{
+    [Theory]
+    [InlineData(@"C:\v\loop.MP4", true)]
+    [InlineData(@"C:\v\clip.webm", true)]
+    [InlineData(@"C:\v\photo.jpg", false)]
+    [InlineData(null, false)]
+    public void Video_detection_is_by_extension(string? path, bool video) => Assert.Equal(video, Orbit.Core.Media.MediaFiles.IsVideo(path));
+}

@@ -3,6 +3,11 @@
 All notable changes to KB - ORBIT. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
 ## [0.1.0-alpha] — unreleased
+### Added (third user request, 2026-12-06)
+- Animated (video) background per space: wallpaper drop-down → "Animated video…" or right-click a space tab.
+  Muted loop; pauses while ORBIT is minimized, during fullscreen apps and in ECO / reduced motion.
+- Power button in the spaces bar: close, restart or minimize ORBIT.
+
 ### Added (second user request, 2026-12-06)
 - ORBIT Music: minimalist player with playlist (files, folders, drag & drop, M3U open/save, search, reorder),
   shuffle and repeat (off/all/one), seek, volume, balance, 10-band equalizer with preamp and presets, spectrum

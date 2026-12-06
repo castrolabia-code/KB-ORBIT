@@ -428,12 +428,9 @@ public sealed class PanelView : Grid
 
     // ------------------------------------------------------------------ personal background (image or looping video)
 
-    public static readonly string[] ImageExtensions = [".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tif", ".tiff"];
-    public static readonly string[] VideoExtensions = [".mp4", ".m4v", ".wmv", ".avi", ".mov", ".webm"];
-
     private void PickBackground(bool video)
     {
-        var exts = video ? VideoExtensions : ImageExtensions;
+        var exts = video ? Orbit.Core.Media.MediaFiles.VideoExtensions : Orbit.Core.Media.MediaFiles.ImageExtensions;
         var dlg = new Microsoft.Win32.OpenFileDialog { Filter = Loc.T(video ? "panel.bgVideoFilter" : "panel.bgImageFilter") + "|" + string.Join(";", exts.Select(e => "*" + e)) };
         if (dlg.ShowDialog() != true) return;
         if (!video && new FileInfo(dlg.FileName).Length > 64L * 1024 * 1024) { _host.ShowToast(Loc.T("toast.fileTooLarge")); return; }
@@ -442,8 +439,6 @@ public sealed class PanelView : Grid
         _host.Sound.Play(SoundEvents.Confirm);
         _host.MarkDirty();
     }
-
-    private static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
     private void LoadPersonalBackground()
     {
@@ -458,7 +453,7 @@ public sealed class PanelView : Grid
         }
         try
         {
-            if (IsVideo(path))
+            if (Orbit.Core.Media.MediaFiles.IsVideo(path))
             {
                 _video = new MediaElement
                 {
